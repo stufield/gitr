@@ -47,7 +47,8 @@ lint_commit_msg <- function(x) {
     warning("Please place space following `-` bullet (", sha, ")", call. = FALSE)
     cnt <- cnt + 1L
   }
-  wip <- vapply(x, grepl, pattern = "WIP", ignore.case = TRUE, NA)
+  # the *word*: "Wipe the cache" and "swipe" are not work in progress
+  wip <- vapply(x, grepl, pattern = "\\bWIP\\b", ignore.case = TRUE, NA)
   if ( any(wip) ) {
     warning("Work in progress commit detected! (", sha, ")", call. = FALSE)
     cnt <- cnt + 1L
