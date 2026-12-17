@@ -354,7 +354,9 @@ gstp <- gpop
 #' @export
 gtn <- function() {
   if ( is_git() ) {
-    out <- rev(git("tag -n")$stdout)
+    # newest first by *version*; `rev()` of the alphabetical order put
+    #   v0.9.0 before v0.10.0
+    out <- git("tag -n --sort=-v:refname")$stdout
     if ( not_interactive() ) {
       cat(out, sep = "\n")
     } else {

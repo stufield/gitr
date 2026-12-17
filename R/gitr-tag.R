@@ -17,7 +17,13 @@ NULL
 #'
 #' @export
 gitr_recent_tag <- function() {
-  utils::head(git("tag --sort=-taggerdate", echo_cmd = FALSE)$stdout, 1L)
+  # `creatordate`, not `taggerdate`: a lightweight tag has no tagger, so
+  #   it was not sorted by date. Ties (tags on the same commit) by version
+  #   (the last `--sort` is the primary key)
+  utils::head(
+    git("tag --sort=-v:refname --sort=-creatordate", echo_cmd = FALSE)$stdout,
+    1L
+  )
 }
 
 #' @describeIn tag
@@ -28,21 +34,36 @@ gitr_recent_tag <- function() {
 #'
 #' @export
 gitr_tag_info <- function() {
-  is_git()
+  if ( !is_git() ) {
+    return(invisible(NULL))
+  }
   no_tags <- identical(git("tag -l", echo_cmd = FALSE)$stdout, "")
   if ( no_tags ) {
     info("No tags in repository ...")
     return(invisible(NULL))
   }
-  tags <- git("tag --sort=-v:refname",
-    "--format=\"%(tag)\t%(objectname:short)\t%(object)\t%(subject)\t%(taggername)\t%(taggeremail)\t%(taggeremail:localpart)\t%(taggerdate)\t%(objectsize)\"",
-    echo_cmd = FALSE)$stdout
-  tags <- strsplit(tags, "\t")
+  # `refname:short`: the name of a lightweight tag; `%(tag)` is empty for
+  #   it, so the row names were not unique ("duplicate 'row.names'").
+  #   `%(object)` is empty too (no tag object): use the object name
+  fmt <- paste(
+    "%(refname:short)", "%(objectname:short)",
+    "%(if)%(object)%(then)%(object)%(else)%(objectname)%(end)",
+    "%(subject)", "%(taggername)", "%(taggeremail)",
+    "%(taggeremail:localpart)", "%(taggerdate)", "%(objectsize)",
+    sep = "\t"
+  )
+  tags <- git("tag --sort=-v:refname", paste0("--format=", .shq(fmt)),
+              echo_cmd = FALSE)$stdout
+  tags <- strsplit(tags, "\t", fixed = TRUE)
   ret  <- data.frame(do.call(rbind, tags))
   names(ret) <- c("tag", "tag_sha", "target_sha", "message",
                   "author", "email", "user", "tagdate", "size")
   rownames(ret)  <- ret$tag
   ret$target_sha <- gitr_trim_sha(ret$target_sha)
-  ret$path       <- file.path(normalizePath("."), ".git")
+  # the git directory of the repository, not "./.git" of the working
+  #   directory (a sub-directory, or a worktree)
+  ret$path <- normalizePath(
+    git("rev-parse --git-dir", echo_cmd = FALSE)$stdout, mustWork = FALSE
+  )
   ret
 }
