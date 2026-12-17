@@ -60,6 +60,16 @@ info <- function(...) {
   gsub("(^\\-.*$)", "\033[31m\\1\033[0m", x)
 }
 
+# The output of a `git` command that has no output on a failure, not even
+# git's own error: `NULL` if it failed. For a question, e.g. "is there an
+# upstream?", whose answer *is* the failure.
+.git_out <- function(...) {
+  out <- suppressWarnings(
+    base::system2("git", c(...), stdout = TRUE, stderr = FALSE)
+  )
+  if ( is.null(attr(out, "status")) ) out else NULL
+}
+
 # Does a `git` command exit 0? For a yes/no question, with no output, not
 # even git's error, e.g. when the object exists but is not a commit.
 .git_ok <- function(...) {
