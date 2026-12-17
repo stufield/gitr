@@ -122,6 +122,7 @@ gpd <- function() {
 #'
 #' @export
 gst <- function() {
+  out <- NULL   # not a repository: `out` was not found by `invisible(out)`
   if ( is_git() ) {
     out <- git("status")$stdout
     cat(out, sep = "\n")
@@ -133,6 +134,7 @@ gst <- function() {
 #'
 #' @export
 gss <- function() {
+  out <- NULL
   if ( is_git() ) {
     out <- git("status -s")$stdout
     if ( not_interactive() ) {
