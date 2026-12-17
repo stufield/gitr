@@ -117,6 +117,21 @@ test_that("`gstaa()` and `gstd()` check `n`", {
   expect_false(file.exists("pwned"))
 })
 
+test_that("`gdf()` shows the diff of a file, with a space in its name", {
+  local_temp_repo()
+  writeLines("v1", "my file.txt")
+  git("add 'my file.txt'")
+  git("commit -q --no-verify -m 'Add my file'")
+  writeLines("v2", "my file.txt")
+  out <- capture.output(res <- gdf("my file.txt"))
+  expect_true(all(c("-v1", "+v2") %in% out))
+  expect_equal(res, out)
+  # staged
+  git("add 'my file.txt'")
+  expect_equal(capture.output(gdf("my file.txt")), "")
+  expect_true("+v2" %in% capture.output(gdf("my file.txt", staged = TRUE)))
+})
+
 test_that("`gdf()` checks `file`", {
   expect_error(gdf(), "`file` must be a character vector of paths.", fixed = TRUE)
   expect_error(gdf(NA_character_), "`file` must be a character vector")

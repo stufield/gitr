@@ -194,12 +194,7 @@ gitr_diff_commits <- function(top = 1L, n = 2L) {
   }
   if ( is_git() ) {
     out <- git("diff", sprintf("HEAD~%i..HEAD~%i", n - 1L, top - 1L))
-    if ( not_interactive() ) {
-      return(cat(out$stdout, sep = "\n"))
-    } else {
-      tmp <- gsub("(^\\+.*$)", "\033[32m\\1\033[0m", out$stdout)
-      gsub("(^\\-.*$)", "\033[31m\\1\033[0m", tmp) |> cat(sep = "\n")
-    }
+    cat(.color_diff(out$stdout), sep = "\n")
   }
   invisible()
 }

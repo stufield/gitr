@@ -50,6 +50,16 @@ info <- function(...) {
   invisible(x)
 }
 
+# Color the added (green) and removed (red) lines of a diff, in an
+# interactive session only: the escape codes are text in a file or a report.
+.color_diff <- function(x) {
+  if ( not_interactive() ) {
+    return(x)
+  }
+  x <- gsub("(^\\+.*$)", "\033[32m\\1\033[0m", x)
+  gsub("(^\\-.*$)", "\033[31m\\1\033[0m", x)
+}
+
 # Does a `git` command exit 0? For a yes/no question, with no output, not
 # even git's error, e.g. when the object exists but is not a commit.
 .git_ok <- function(...) {
