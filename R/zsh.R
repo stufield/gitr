@@ -21,6 +21,7 @@ NULL
 #'
 #' @export
 glog <- function(n = 10L) {
+  .check_whole(n, "n", 1L)
   if ( is_git() ) {
     out <- git("log --oneline --graph --decorate -n", n)$stdout
     if ( not_interactive() ) {
@@ -73,8 +74,8 @@ gco <- function(branch = NULL) {
 #'
 #' @export
 gcb <- function(branch = NULL) {
-  stopifnot(!is.null(branch))
-  git("checkout -b", branch)
+  .check_branch(branch)
+  git("checkout -b", .shq(branch))
 }
 
 #' @describeIn zsh `git pull --rebase`.
@@ -171,8 +172,8 @@ gba <- function() {
 #' @export
 gbd <- function(branch = NULL, force = FALSE) {
   if ( is_git() ) {
-    stopifnot(!is.null(branch))
-    git("branch", ifelse(force, "-D", "-d"), branch)
+    .check_branch(branch, many = TRUE)
+    git("branch", ifelse(force, "-D", "-d"), .shq(branch))
   }
   invisible()
 }
@@ -182,7 +183,7 @@ gbd <- function(branch = NULL, force = FALSE) {
 #' @export
 gbmm <- function(branch = gitr_default_br()) {
   if ( is_git() ) {
-    out <- git("branch --merged", branch)
+    out <- git("branch --merged", .shq(branch))
     if ( not_interactive() ) {
       cat(out$stdout, sep = "\n")
     } else {
@@ -197,7 +198,7 @@ gbmm <- function(branch = gitr_default_br()) {
 #' @export
 gbnm <- function(branch = gitr_default_br()) {
   if ( is_git() ) {
-    out <- git("branch --no-merged", branch)
+    out <- git("branch --no-merged", .shq(branch))
     if ( not_interactive() ) {
       cat(out$stdout, sep = "\n")
     } else {
@@ -212,8 +213,8 @@ gbnm <- function(branch = gitr_default_br()) {
 #' @export
 gbm <- function(branch = NULL) {
   if ( is_git() ) {
-    stopifnot(!is.null(branch))
-    git("branch -m", branch)
+    .check_branch(branch)
+    git("branch -m", .shq(branch))
   }
   invisible()
 }
@@ -280,8 +281,9 @@ gstl <- function() {
 #'
 #' @export
 gstaa <- function(n = 0L) {
+  .check_whole(n, "n", 0L)
   if ( is_git() ) {
-    invisible(git("stash apply", paste0("stash@{", n, "}")))
+    invisible(git("stash apply", .shq(paste0("stash@{", n, "}"))))
   } else {
     invisible()
   }
@@ -292,8 +294,9 @@ gstaa <- function(n = 0L) {
 #'
 #' @export
 gstd <- function(n = 0L) {
+  .check_whole(n, "n", 0L)
   if ( is_git() ) {
-    invisible(git("stash drop", paste0("stash@{", n, "}")))
+    invisible(git("stash drop", .shq(paste0("stash@{", n, "}"))))
   } else {
     invisible()
   }
@@ -433,12 +436,15 @@ gclean <- function(dry_run = TRUE) {
 #'
 #' @export
 gdf <- function(file = NULL, staged = FALSE) {
-  stopifnot(!is.null(file))
+  stopifnot(
+    "`file` must be a character vector of paths." =
+      is.character(file) && length(file) > 0L && !anyNA(file) && all(nzchar(file))
+  )
   if ( is_git() ) {
     if ( staged ) {
-      out <- git("diff --cached", file)$stdout
+      out <- git("diff --cached --", .shq(file))$stdout
     } else {
-      out <- git("diff", file)$stdout
+      out <- git("diff --", .shq(file))$stdout
     }
     tmp <- gsub("(^\\+.*$)", "\033[32m\\1\033[0m", out)
     tmp <- gsub("(^\\-.*$)", "\033[31m\\1\033[0m", tmp)
@@ -557,7 +563,7 @@ grbs <- function() {
 #' @export
 grbm <- function() {
   if ( is_git() ) {
-    invisible(git("rebase", gitr_default_br()))
+    invisible(git("rebase", .shq(gitr_default_br())))
   } else {
     invisible()
   }

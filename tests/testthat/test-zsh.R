@@ -81,3 +81,58 @@ test_that("`gcf(global = TRUE)` works with no repository", {
   out <- capture.output(res <- gcf(global = TRUE))
   expect_true(any(grepl("Frodo", out)))
 })
+
+# Branches ----
+# Branches ----
+test_that("`gcb()` creates and switches to a branch, quoting it", {
+  local_temp_repo()
+  quietly(gcb("feature/x-1"))
+  expect_equal(gitr_current_br(), "feature/x-1")
+  # `;` and `$()` ran another command: this created the file `pwned`
+  quietly(gcb("a; touch pwned"))
+  quietly(gcb("b$(touch pwned)"))
+  expect_false(file.exists("pwned"))
+  expect_equal(gitr_current_br(), "feature/x-1")
+})
+
+test_that("`gcb()`, `gbm()` and `gbd()` check `branch`", {
+  local_temp_repo()
+  for ( fn in list(gcb, gbm, gbd) ) {
+    expect_error(fn(), "`branch` must be a single string|`branch` must be strings")
+    expect_error(fn(NA_character_), "`branch` must be")
+    expect_error(fn(""), "`branch` must be")
+    expect_error(fn("-x"), "`branch` cannot start with '-'.", fixed = TRUE)
+  }
+  expect_error(gcb(c("a", "b")), "`branch` must be a single string.", fixed = TRUE)
+})
+
+test_that("`gstaa()` and `gstd()` check `n`", {
+  local_temp_repo()
+  for ( fn in list(gstaa, gstd) ) {
+    for ( bad in list(-1L, 1.5, NA, "0; touch pwned", c(0L, 1L)) ) {
+      expect_error(fn(bad), "`n` must be a single whole number >= 0.",
+                   fixed = TRUE)
+    }
+  }
+  expect_false(file.exists("pwned"))
+})
+
+test_that("`gdf()` checks `file`", {
+  expect_error(gdf(), "`file` must be a character vector of paths.", fixed = TRUE)
+  expect_error(gdf(NA_character_), "`file` must be a character vector")
+})
+
+test_that("`glog()` prints the `n` latest commits, and checks `n`", {
+  local_temp_repo()
+  writeLines("b", "b.txt")
+  git("add b.txt")
+  git("commit -q --no-verify -m 'Second commit'")
+  out <- capture.output(glog(1L))
+  expect_length(out, 1L)
+  expect_match(out, "Second commit")
+  expect_length(capture.output(glog()), 2L)
+  for ( bad in list(0L, -1L, 1.5, NA, "1", c(1L, 2L)) ) {
+    expect_error(glog(bad), "`n` must be a single whole number >= 1.",
+                 fixed = TRUE)
+  }
+})
