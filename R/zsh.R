@@ -52,8 +52,14 @@ gcc <- function(...) {
 #'
 #' @export
 gcmsg <- function(msg = "wip") {
-  quote <- ifelse(.Platform$OS.type == "windows", "\"", "'")
-  git("commit --no-verify -m", encodeString(msg, quote = quote))
+  stopifnot(
+    "`msg` must be a single string." =
+      is.character(msg) && length(msg) == 1L && !is.na(msg) && nzchar(msg)
+  )
+  # `shQuote()`, not `encodeString()`: this escaped an apostrophe as `\'`
+  #   which ends a single-quoted shell string ("Don't" is a syntax error), and
+  #   turned a newline into the 2 characters `\n` in the message
+  git("commit --no-verify -m", .shq(msg))
 }
 
 #' @describeIn zsh `git checkout`.
