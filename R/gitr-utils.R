@@ -35,6 +35,21 @@ info <- function(...) {
   x
 }
 
+# A branch name to paste into a command: strings, not starting with `-`
+# (an option), `many`: more than 1 is fine (e.g. `git branch -d a b`).
+.check_branch <- function(x, many = FALSE) {
+  ok <- is.character(x) && length(x) >= 1L && (many || length(x) == 1L) &&
+    !anyNA(x) && all(nzchar(x))
+  if ( !ok ) {
+    stop("`branch` must be ", if ( many ) "strings" else "a single string",
+         ".", call. = FALSE)
+  }
+  if ( any(startsWith(x, "-")) ) {
+    stop("`branch` cannot start with '-'.", call. = FALSE)
+  }
+  invisible(x)
+}
+
 # Does a `git` command exit 0? For a yes/no question, with no output, not
 # even git's error, e.g. when the object exists but is not a commit.
 .git_ok <- function(...) {
