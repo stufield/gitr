@@ -58,3 +58,30 @@ clean_commit_sha <- function(x, fake_sha = "abc1234") {
 # this is for command line quoting
 # around encoded strings; see encodeString()
 sh_quote <- ifelse(.Platform$OS.type == "windows", "\"", "'")
+
+
+# A fresh, throw-away repository with 1 commit on branch `branch`, as the
+# working directory for the test. Unlike `local_create_worktree()` it does not
+# need to run inside a repository, nor does it touch the one it runs in.
+local_temp_repo <- function(branch = "main", env = parent.frame()) {
+  skip_if(identical(unname(Sys.which("git")), ""), "git is not installed")
+  dir <- withr::local_tempdir("gitr-repo-", .local_envir = env)
+  withr::local_dir(dir, .local_envir = env)
+  withr::local_options(list(gitr_echo_cmd = FALSE), .local_envir = env)
+  git("init -q")
+  git("symbolic-ref HEAD", paste0("refs/heads/", branch))  # any git version
+  git("config user.name", "'Gandalf White'")
+  git("config user.email whitewizard@middleearth.com")
+  git("config commit.gpgsign false")      # not the user's global config
+  git("config core.autocrlf false")
+  writeLines("a", "a.txt")
+  git("add a.txt")
+  git("commit -q --no-verify -m 'First commit'")
+  invisible(dir)
+}
+
+# run `expr`, silently (the commands print to the console)
+quietly <- function(expr) {
+  utils::capture.output(res <- suppressMessages(withVisible(expr)))
+  if ( res$visible ) res$value else invisible(res$value)
+}

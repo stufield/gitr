@@ -42,20 +42,42 @@ gitr_checkout <- function(branch = NULL, file = NULL) {
 
 # helpers ----
 gitr_checkout_file <- function(file) {
-  tracked_files <- git("ls-files", echo_cmd = FALSE)$stdout
+  stopifnot(
+    "`file` must be a character vector of paths." =
+      is.character(file) && length(file) > 0L && !anyNA(file) && all(nzchar(file))
+  )
+  # core.quotePath=false: keep non-ASCII names as-is, otherwise git returns
+  #   e.g. "\303\251.qmd" and a tracked file was "not tracked"
+  tracked_files <- git("-c core.quotePath=false ls-files",
+                       echo_cmd = FALSE)$stdout
   stopifnot(
     "the `file` must be tracked by git." = file %in% tracked_files
   )
-  out <- git("checkout", file)
-  if ( getOption("gitr_echo_cmd", TRUE) ) {
-    cat(out$stdout, sep = "\n")
-    #cat(out$stderr, sep = "\n")
+  # The paths that differ from the index, to report. Git's own "Updated N
+  #   paths from the index" is not given with `--`.
+  n_upd <- sum(nzchar(
+    git("-c core.quotePath=false diff --name-only --", .shq(file),
+        echo_cmd = FALSE)$stdout
+  ))
+  # `--`: the paths are files; a file with the name of a branch (or a
+  #   commit) switched branches in place of restoring the file
+  out <- git("checkout --", .shq(file))
+  if ( out$status == 0L && getOption("gitr_echo_cmd", TRUE) ) {
+    cat(sprintf("Updated %i %s from the index\n", n_upd,
+                ifelse(n_upd == 1L, "path", "paths")))
   }
 }
 
 gitr_checkout_branch <- function(branch) {
+  stopifnot(
+    "`branch` must be a single string." =
+      is.character(branch) && length(branch) == 1L && !is.na(branch) &&
+        nzchar(branch),
+    "`branch` cannot start with '-'." = !startsWith(branch, "-")
+  )
   br_exists <- branch %in% gitr_local_br()
-  tracked_files <- git("ls-files", echo_cmd = FALSE)$stdout
+  tracked_files <- git("-c core.quotePath=false ls-files",
+                       echo_cmd = FALSE)$stdout
 
   if ( branch %in% tracked_files ) {
     stop("`branch` cannot have the same name as a tracked file.",
@@ -63,9 +85,9 @@ gitr_checkout_branch <- function(branch) {
   }
 
   if ( br_exists ) {
-    out <- git("checkout", branch)
+    out <- git("checkout", .shq(branch))
   } else {
-    out <- git("checkout -b", branch)
+    out <- git("checkout -b", .shq(branch))
   }
 
   if ( getOption("gitr_echo_cmd", TRUE) ) {
