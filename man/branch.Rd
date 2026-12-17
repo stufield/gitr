@@ -14,8 +14,10 @@ gitr_current_br()
 gitr_local_br()
 }
 \value{
-\code{character(1)}. The name of the respective
-branch if found, otherwise \code{NULL}.
+\code{character(1)}. The name of the respective branch.
+For \code{\link[=gitr_current_br]{gitr_current_br()}} \code{NULL} if there is no current branch,
+i.e. a detached \code{HEAD}. \code{\link[=gitr_default_br]{gitr_default_br()}} is an error if
+it cannot determine the default branch.
 }
 \description{
 Git Branch Utilities
@@ -23,9 +25,11 @@ Git Branch Utilities
 \section{Functions}{
 \itemize{
 \item \code{gitr_default_br()}: gets the default "main" branch, typically either
-\code{master}, \code{main}, or \code{trunk}.
+\code{master}, \code{main}, or \code{trunk}. The default of the remote,
+\code{origin/HEAD}, is used if it is set. Otherwise the first of
+those that exists locally, or in \code{origin} or \code{upstream}.
 
-\item \code{gitr_current_br()}: gets the \emph{current} branch.
+\item \code{gitr_current_br()}: gets the \emph{current} branch; \code{NULL} if \code{HEAD} is detached.
 
 \item \code{gitr_local_br()}: gets all the \emph{local} branches.
 
