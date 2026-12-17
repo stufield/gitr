@@ -32,3 +32,23 @@ test_that("`gcmsg()` defaults to 'wip', and checks `msg`", {
     expect_error(gcmsg(bad), "`msg` must be a single string.", fixed = TRUE)
   }
 })
+
+test_that("`gst()` and `gss()` are `NULL` outside a repository", {
+  # "object 'out' not found" from `invisible(out)`
+  dir <- withr::local_tempdir("gitr-not-a-repo-")
+  withr::local_dir(dir)
+  withr::local_options(list(gitr_echo_cmd = FALSE))
+  expect_null(quietly(gst()))
+  expect_null(quietly(gss()))
+})
+
+test_that("`gst()` and `gss()` print and return the status of a repository", {
+  local_temp_repo()
+  writeLines("new", "new.txt")
+  out <- capture.output(res <- gss())
+  expect_equal(res, "?? new.txt")
+  expect_equal(out, "?? new.txt")
+  out <- capture.output(res <- gst())
+  expect_true(any(grepl("On branch main", res)))
+  expect_true(any(grepl("new.txt", out)))
+})
