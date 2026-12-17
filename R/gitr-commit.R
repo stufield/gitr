@@ -136,6 +136,7 @@ gitr_staged <- function() {
 #'
 #' @export
 gitr_reset_soft <- function(n = 1L) {
+  .check_whole(n, "n", 1L)   # `n = "1; rm"` is a command; `n = 0` a no-op
   if ( is_git() ) {
     out <- git("reset --soft", paste0("HEAD~", n))
     cat(out$stdout, sep = "\n")
@@ -152,7 +153,7 @@ gitr_reset_soft <- function(n = 1L) {
 #'
 #' @export
 gitr_uncommit <- function() {
-  gitr_reset_soft("1")
+  gitr_reset_soft(1L)
 }
 
 #' @describeIn commit
@@ -161,7 +162,13 @@ gitr_uncommit <- function() {
 #' @export
 gitr_reset_hard <- function() {
   if ( is_git() ) {
-    out <- git("reset --hard", paste0("origin/", gitr_current_br()))
+    br <- gitr_current_br()
+    if ( is.null(br) ) {
+      # was `git reset --hard origin/`
+      stop("There is no current branch (a detached HEAD) to reset.",
+           call. = FALSE)
+    }
+    out <- git("reset --hard", .shq(paste0("origin/", br)))
     cat(out$stdout, sep = "\n")
     invisible(out)
   } else {
@@ -179,6 +186,12 @@ gitr_reset_hard <- function() {
 #'
 #' @export
 gitr_diff_commits <- function(top = 1L, n = 2L) {
+  .check_whole(top, "top", 1L)
+  .check_whole(n, "n", 2L)
+  if ( n <= top ) {
+    stop("`n` must be greater than `top`: the diff is between 2 commits.",
+         call. = FALSE)
+  }
   if ( is_git() ) {
     out <- git("diff", sprintf("HEAD~%i..HEAD~%i", n - 1L, top - 1L))
     if ( not_interactive() ) {
