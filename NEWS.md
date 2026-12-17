@@ -1,5 +1,71 @@
 # gitr (development version)
 
+## Breaking changes :warning:
+
+No function is removed or renamed, and no signature changes.
+These calls used to run (or gave a wrong result) and now
+give a different result or an error:
+
+| Call                                                                                                          | Before                                                                                                                                      | Now                                                                                                    |
+|---------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| `gitr_checkout()` and the aliases with a branch or file with a space or `;`                                   | Split into 2 arguments, or ran a second shell command (`gitr_checkout("x; touch pwned")`)                                                   | The value is quoted                                                                                    |
+| `gcmsg()` with an apostrophe (`gcmsg("Don't")`) or a newline                                                  | A shell syntax error and no commit; `\n` was written as 2 characters                                                                        | Committed, with real newlines                                                                          |
+| `gitr_current_br()` with a detached `HEAD`                                                                    | `""`                                                                                                                                        | `NULL`, as documented                                                                                  |
+| `gitr_local_br()` with a detached `HEAD`                                                                      | A branch named `"HEAD detached at 62382ff)"`                                                                                                | The branches only; `character(0)` with no commits                                                      |
+| `gitr_default_br()` in a repository where `origin/HEAD` is set                                                | The first of `main`, `trunk`, `master` that exists, local branches first: a local `master` was returned when the remote's default is `main` | The default branch of the remote (`main` here); the names are the fallback if `origin/HEAD` is not set |
+| `gitr_commit_msgs(n = 0)`, or a `sha` that is not a commit                                                    | The message of `HEAD`, or `""` with the git error echoed twice                                                                              | Error                                                                                                  |
+| `gitr_reset_soft()`, `gitr_diff_commits()`, `glog()`, `gstaa()`, `gstd()` with `n` that is not a whole number | Pasted into the command (`n = 0` was a no-op; `n = "1; cmd"` ran `cmd`)                                                                     | Error                                                                                                  |
+| `gitr_reset_hard()` with a detached `HEAD`                                                                    | `git reset --hard origin/`                                                                                                                  | Error                                                                                                  |
+| `gitr_tag_info()` with lightweight tags                                                                       | Error "duplicate 'row.names'"                                                                                                               | A data frame; `path` is the git directory                                                              |
+| `gitr_recent_tag()` and `gtn()`                                                                               | Sorted by `taggerdate`, and alphabetical (`v0.9.0` before `v0.10.0`)                                                                        | Sorted by creation date and version                                                                    |
+| `gst()`, `gss()` and `gcf()` outside a repository                                                             | "object 'out' not found" (`gcf()`: the *global* config)                                                                                     | `NULL`                                                                                                 |
+| `gdf()`, `gsts()`, `gcf()` and `gitr_diff_commits()` output in a report or test                               | Escape codes `\033[32m` in the text                                                                                                         | Colors only if interactive                                                                             |
+| `gitr_pr_sha()` with a detached `HEAD`, or `branch` that is a vector                                          | A malformed range, or "'length = 2' in coercion to 'logical(1)'"                                                                            | `NULL`, or a message                                                                                   |
+| `gitr_sitrep()` with no upstream, or a default branch that is not `main`, `trunk` or `master`                 | 2 echoed git errors, or the error "Unable to determine default branch."                                                                     | Reported as such                                                                                       |
+| `lint_commit_msg()` of a message with "wipe" or "swipe"                                                       | "Work in progress commit detected!"                                                                                                         | Only the word WIP                                                                                      |
+| `gitr_checkout(file = )`, the echoed commands                                                                 | `git checkout <file>`, `git ls-files`                                                                                                       | `git checkout -- <file>`, `git -c core.quotePath=false ls-files`                                       |
+| `gpu()` in a branch with no upstream                                                                          | "fatal: The current branch has no upstream branch", and nothing pushed (unless `push.autoSetupRemote` was set)                              | Pushes the current branch (`git push -u origin <branch>`); an error for a detached `HEAD`              |
+
+## Bugs :bug:
+
+* **Shell quoting.** `git()` pastes its arguments into 1 command line, so a
+  value with a space was split, and one with `;`, `$()` or a backtick ran
+  another command. The values that the functions pass are now quoted (new
+  internal `.shq()`): the branch, file, SHA, commit message and range. `git()`
+  itself is unchanged: you still write the whole command.
+* A tracked file with a non-ASCII name was "not tracked" for `gitr_checkout()`
+  (`git ls-files` quotes it as `"\303\251.qmd"`), and a file named like a
+  branch switched branches in place of restoring the file (files now follow
+  `--`).
+* `gst()` and `gss()` failed outside a repository, and `gcf()` listed the
+  *global* configuration there.
+* `gitr_tag_info()` failed for 2 or more lightweight tags;
+  `gitr_recent_tag()` ignored lightweight tags in the sort.
+* `gitr_default_br()` now asks the remote for its default branch
+  (`origin/HEAD`) *first*. Before, it only looked for `main`, `trunk` and
+  `master`, local branches first, so a repository with a local `master` and a
+  remote default of `main` gave `master`, and one with a default of `develop`
+  was an error. Those names are still the fallback if `origin/HEAD` is not set.
+  It also hid its commands with `sink()` to a temp file that was never removed;
+  it now sets the echo option for the call only.
+* `gitr_staged()` and `gitr_checkout()` list the files with
+  `core.quotePath=false`.
+* `git_version()` accepts any major version (only 1 to 3 before).
+* `gpu()` pushed with `git push -u origin`, which fails for a new branch
+  unless the user's git has `push.autoSetupRemote`. It names the branch.
+
+## Tests :test_tube:
+
+* Coverage is 98%, from 15%. The tests do not depend on the user's git
+  configuration (`init.defaultBranch`, `push.autoSetupRemote`), as they
+  first did, so they pass on the CI runners. The older tests, in a worktree,
+  also run from the detached, shallow checkout of a pull request. The new tests run in a throw-away repository
+  (`local_temp_repo()` in the test helper), in `test-*-repo.R` files with no
+  `skip_if_not(is_git())`, so they also run in `R CMD check` and `covr`. The
+  older tests, in a worktree of this repository, are unchanged and still need it.
+* `gitr_sitrep()`, `gitr_staged()`, `scrape_commits()`, `lint_commit_msg()`,
+  `gitr_pr_sha()` and most of the aliases had no tests.
+
 * New `gitr_staged()` returns the files currently staged
   for commit
   - paths are relative to the repository root
@@ -12,6 +78,7 @@
     answer via exit status only; this is not a failure
   - real errors still print, as they always produce output
   - exit status is still returned in `$status`
+
 
 # gitr 0.1.0 :construction:
 
@@ -80,14 +147,14 @@
 * New unit tests for:
   - `get_commit_msgs()`
   - `get_recent_tag()`
-  - `git_checkout()`
-  - `git_tag_info()`
-  - `git_recent_tag()`
-  - `git_checkout()`
-  - `git_current_br()`
-  - `git_defaults_br()`
-  - `git_current_sha()`
-  - `git_version()`
+  - `gitr_checkout()`
+  - `gitr_tag_info()`
+  - `gitr_recent_tag()`
+  - `gitr_checkout()`
+  - `gitr_current_br()`
+  - `gitr_default_br()`
+  - `gitr_current_sha()`
+  - `gitr_version()`
 
 * Updated `git()` unit tests
   - now more meaningful
