@@ -68,3 +68,13 @@ test_that("`git_version()` returns the correct expected value", {
   ver <- gsub(".*([1-3]\\.[0-9]{1,3}\\.[0-9]{1,3}).*", "\\1", ver)
   expect_equal(git_version(), ver)
 })
+
+test_that("`.shq()` quotes only the values that need it", {
+  expect_equal(.shq(c("main", "feature/x-1.2", "v1.0.0", "a@b", "HEAD~1x")),
+               c("main", "feature/x-1.2", "v1.0.0", "a@b", "'HEAD~1x'"))
+  expect_equal(.shq("my file.txt"), shQuote("my file.txt"))
+  expect_equal(.shq("a;b"), shQuote("a;b"))
+  expect_equal(.shq("it's"), shQuote("it's"))
+  expect_equal(.shq(1L), "1")
+  expect_equal(.shq(character(0)), character(0))
+})

@@ -23,6 +23,18 @@ info <- function(...) {
   .inform(slug_color("\u2139", "\033[36m"), ...)
 }
 
+# Quote the arguments that are *values* (a branch, a file, ...) for the
+# shell. `git()` pastes its arguments into 1 command line (`system2()`), so
+# an unquoted value with a space was split in 2 arguments, and one with a
+# `;` ran another command. A value that needs no quoting is returned as is,
+# so the command that is echoed is unchanged for the usual names.
+.shq <- function(x) {
+  x <- as.character(x)
+  safe <- grepl("^[[:alnum:]_./:@%+=,-]+$", x)
+  x[!safe] <- shQuote(x[!safe])
+  x
+}
+
 not_interactive <- function() {
   is_testing  <- identical(Sys.getenv("TESTTHAT"), "true")
   is_knitting <- isTRUE(getOption("knitr.in.progress"))
