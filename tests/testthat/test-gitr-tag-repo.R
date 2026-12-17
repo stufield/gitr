@@ -6,7 +6,7 @@
 tag_at <- function(name, date, annotated = TRUE) {
   withr::local_envvar(list(GIT_COMMITTER_DATE = date))
   if ( annotated ) {
-    git("tag -a", name, "-m", paste0("'Tag ", name, "'"))
+    git("tag -a", name, "-m", .shq(paste0("Tag ", name)))
   } else {
     git("tag", name)
   }

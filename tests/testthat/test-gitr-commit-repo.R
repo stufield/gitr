@@ -83,7 +83,7 @@ test_that("`scrape_commits()` drops uninformative commits", {
 test_that("`gitr_unstage()` unstages a file with a space in its name", {
   local_temp_repo()
   writeLines("x", "my file.txt")
-  git("add 'my file.txt'")
+  git("add", .shq("my file.txt"))
   expect_equal(gitr_staged(), "my file.txt")
   quietly(gitr_unstage("my file.txt"))
   expect_length(gitr_staged(), 0L)
@@ -101,6 +101,7 @@ test_that("`gitr_unstage()` with no `file` unstages everything", {
 })
 
 test_that("`gitr_staged()` keeps non-ASCII names, and is empty if none", {
+  skip_on_os("windows")    # the encoding of a file name
   local_temp_repo()
   expect_equal(gitr_staged(), character(0))
   writeLines("x", "\u00e9.qmd")
@@ -144,10 +145,7 @@ test_that("`gitr_reset_soft(n =)` must be a whole number >= 1", {
 
 test_that("`gitr_reset_hard()` resets to the same branch of `origin`", {
   local_temp_repo()
-  remote <- withr::local_tempdir("gitr-remote-")
-  git("init -q --bare", remote)
-  git("remote add origin", remote)
-  git("push -q origin main")
+  remote <- local_bare_remote()
   git("fetch -q origin")
   pushed <- gitr_current_sha()
   commit_file("b.txt", "Not pushed")

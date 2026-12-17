@@ -5,16 +5,13 @@
 # Temp repo ----
 local_pr_repo <- function(env = parent.frame()) {
   local_temp_repo(env = env)
-  remote <- withr::local_tempdir("gitr-remote-", .local_envir = env)
-  git("init -q --bare", remote)
-  git("remote add origin", remote)
-  git("push -q origin main")
+  remote <- local_bare_remote(env = env)
   git("fetch -q origin")
   git("checkout -q -b feature")
   for ( f in c("b.txt", "c.txt") ) {
     writeLines(f, f)
     git("add", f)
-    git("commit -q --no-verify -m", paste0("'Add ", f, "'"))
+    git("commit -q --no-verify -m", .shq(paste0("Add ", f)))
   }
   invisible(remote)
 }

@@ -4,11 +4,12 @@
 
 # Temp repo ----
 test_that("`gitr_checkout()` restores a file with a space or a non-ASCII name", {
+  skip_on_os("windows")    # the encoding of a file name
   local_temp_repo()
   files <- c("my file.txt", "\u00e9.qmd")
   for ( f in files ) writeLines("orig", f)
   git("add .")
-  git("commit -q -m 'Add files'")
+  git("commit -q -m", .shq("Add files"))
   for ( f in files ) writeLines("changed", f)
   # the space split the file in 2 paths; "\303\251.qmd" was not "tracked"
   quietly(gitr_checkout(file = files))
@@ -22,7 +23,7 @@ test_that("`gitr_checkout(file = )` of a file named like a branch restores it", 
   git("branch dev")
   writeLines("tracked", "dev")      # a file `dev`, and a branch `dev`
   git("add dev")
-  git("commit -q -m 'Add the dev file'")
+  git("commit -q -m", .shq("Add the dev file"))
   writeLines("changed", "dev")
   # `git checkout dev` switches to the branch (or fails on the changes)
   quietly(gitr_checkout(file = "dev"))
