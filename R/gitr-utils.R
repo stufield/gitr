@@ -35,6 +35,26 @@ info <- function(...) {
   x
 }
 
+# Does a `git` command exit 0? For a yes/no question, with no output, not
+# even git's error, e.g. when the object exists but is not a commit.
+.git_ok <- function(...) {
+  suppressWarnings(
+    base::system2("git", c(...), stdout = FALSE, stderr = FALSE) == 0L
+  )
+}
+
+# `x` is a single whole number >= `min`. These values are pasted into a
+# command, e.g. `HEAD~<n>`, so anything else is a failed command at best.
+.check_whole <- function(x, arg = "n", min = 0L) {
+  ok <- is.numeric(x) && length(x) == 1L && !is.na(x) && is.finite(x) &&
+    x >= min && x == round(x)
+  if ( !ok ) {
+    stop("`", arg, "` must be a single whole number >= ", min, ".",
+         call. = FALSE)
+  }
+  invisible(x)
+}
+
 not_interactive <- function() {
   is_testing  <- identical(Sys.getenv("TESTTHAT"), "true")
   is_knitting <- isTRUE(getOption("knitr.in.progress"))
