@@ -52,13 +52,20 @@ gitr_pr_msgs <- function(branch = NULL) {
 gitr_pr_sha <- function(branch = NULL) {
   if ( is.null(branch) ) {   # do this first; default
     branch <- gitr_current_br()
-  } else if ( length(branch) == 0L || !branch %in% gitr_local_br() ) {
+    if ( is.null(branch) ) {
+      info("There is no current branch (a detached HEAD).")
+      return(NULL)
+    }
+  } else if ( !is.character(branch) || length(branch) != 1L ||
+              !isTRUE(branch %in% gitr_local_br()) ) {
+    # was `||` with a vector: "'length = 2' in coercion to 'logical(1)'"
     stop("`branch` must be a local branch. See `gitr_local_br()`\n",
-         "You passed: ", slug_color(branch), call. = FALSE)
+         "You passed: ", slug_color(paste(branch, collapse = ", ")),
+         call. = FALSE)
   }
   default <- gitr_default_br()
   sha_vec <- git("rev-list --right-only",
-                 paste0("remotes/origin/", default, "..", branch),
+                 .shq(paste0("remotes/origin/", default, "..", branch)),
                  echo_cmd = FALSE)
   if ( sha_vec$status != 0L || isTRUE(sha_vec$stdout == "") ) {
     NULL
