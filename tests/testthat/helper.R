@@ -14,7 +14,7 @@ local_create_worktree <- function(dir    = tempfile("gitr-"),
   dir.create(dir)
 
   # initialize testing git worktree repo
-  git("worktree add --track -B", branch, dir)
+  git("worktree add -B", branch, dir)
 
   # rm local branch (last)
   # local branch created automatically as worktree added
