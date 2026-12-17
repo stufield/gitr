@@ -216,7 +216,7 @@ gitr_sitrep()
 | `gcc()`               | `git commit`                              |
 | `gco()`               | `git checkout`                            |
 | `gcb()`               | `git checkout -b`                         |
-| `gcm()`               | `git checkout git_default_br()`           |
+| `gcm()`               | `git checkout gitr_default_br()`          |
 | `gcf()`               | `git config --list`                       |
 | `gnuke()`             | `git reset --hard && git clean -dfx`      |
 | `gcmsg()`             | `git commit -m`                           |
@@ -241,7 +241,7 @@ gitr_sitrep()
 | `grba()`              | `git rebase --abort`                      |
 | `grbc()`              | `git rebase --continue`                   |
 | `grbs()`              | `git rebase --skip`                       |
-| `grbm()`              | `git rebase git_default_br()`             |
+| `grbm()`              | `git rebase gitr_default_br()`            |
 | `grv()`               | `git remote -v`                           |
 
 
