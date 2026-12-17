@@ -52,3 +52,32 @@ test_that("`gst()` and `gss()` print and return the status of a repository", {
   expect_true(any(grepl("On branch main", res)))
   expect_true(any(grepl("new.txt", out)))
 })
+
+test_that("`gcf()` shows the local config, not the global one, outside a repo", {
+  # outside a repository `!global && is_git()` was `FALSE`, so the
+  #   `else` branch listed the *global* config instead
+  dir <- withr::local_tempdir("gitr-not-a-repo-")
+  withr::local_dir(dir)
+  withr::local_options(list(gitr_echo_cmd = FALSE))
+  out <- capture.output(res <- suppressMessages(gcf()))
+  expect_null(res)
+  expect_false(any(grepl("user.name|user.email", out)))
+})
+
+test_that("`gcf()` lists the local config of a repository", {
+  local_temp_repo()
+  out <- capture.output(gcf())
+  expect_true(any(grepl("user.name", out)))
+  expect_true(any(grepl("Gandalf White", out)))
+  expect_true(any(grepl("whitewizard@middleearth.com", out)))
+})
+
+test_that("`gcf(global = TRUE)` works with no repository", {
+  dir <- withr::local_tempdir("gitr-not-a-repo-")
+  withr::local_dir(dir)
+  withr::local_options(list(gitr_echo_cmd = FALSE))
+  withr::local_envvar(GIT_CONFIG_GLOBAL = file.path(dir, "gc"))  # an empty one
+  writeLines(c("[user]", "\tname = Frodo"), file.path(dir, "gc"))
+  out <- capture.output(res <- gcf(global = TRUE))
+  expect_true(any(grepl("Frodo", out)))
+})
