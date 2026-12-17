@@ -11,6 +11,7 @@ test_that("`gcmsg()` commits a message with an apostrophe", {
 })
 
 test_that("`gcmsg()` keeps newlines, and runs no command in the message", {
+  skip_on_os("windows")    # a newline in an argument
   local_temp_repo()
   writeLines("b", "b.txt")
   git("add b.txt")
@@ -117,7 +118,7 @@ test_that("`gbd()` deletes a branch, and `force` an un-merged one", {
   git("checkout -q -b unmerged")
   writeLines("u", "u.txt")
   git("add u.txt")
-  git("commit -q --no-verify -m 'Unmerged work'")
+  git("commit -q --no-verify -m", .shq("Unmerged work"))
   git("checkout -q main")
   quietly(gbd("merged"))
   expect_false("merged" %in% gitr_local_br())
@@ -133,7 +134,7 @@ test_that("`gbmm()` and `gbnm()` list merged and un-merged branches", {
   git("checkout -q -b unmerged")
   writeLines("u", "u.txt")
   git("add u.txt")
-  git("commit -q --no-verify -m 'Unmerged work'")
+  git("commit -q --no-verify -m", .shq("Unmerged work"))
   git("checkout -q main")
   merged <- capture.output(gbmm())
   unmerged <- capture.output(gbnm())
@@ -160,7 +161,7 @@ test_that("`gcm()` switches to the default branch, `grbm()` rebases on it", {
   writeLines("m", "m.txt")
   git("checkout -q main")
   git("add m.txt")
-  git("commit -q --no-verify -m 'On main'")
+  git("commit -q --no-verify -m", .shq("On main"))
   git("checkout -q feature")
   quietly(grbm())
   expect_true(file.exists("m.txt"))      # feature now has the main commit
@@ -222,14 +223,14 @@ test_that("`ga()`, `gaa()`, `gau()` stage files", {
 test_that("`gdf()` shows the diff of a file, with a space in its name", {
   local_temp_repo()
   writeLines("v1", "my file.txt")
-  git("add 'my file.txt'")
-  git("commit -q --no-verify -m 'Add my file'")
+  git("add", .shq("my file.txt"))
+  git("commit -q --no-verify -m", .shq("Add my file"))
   writeLines("v2", "my file.txt")
   out <- capture.output(res <- gdf("my file.txt"))
   expect_true(all(c("-v1", "+v2") %in% out))
   expect_equal(res, out)
   # staged
-  git("add 'my file.txt'")
+  git("add", .shq("my file.txt"))
   expect_equal(capture.output(gdf("my file.txt")), "")
   expect_true("+v2" %in% capture.output(gdf("my file.txt", staged = TRUE)))
 })
@@ -243,7 +244,7 @@ test_that("`glog()` prints the `n` latest commits, and checks `n`", {
   local_temp_repo()
   writeLines("b", "b.txt")
   git("add b.txt")
-  git("commit -q --no-verify -m 'Second commit'")
+  git("commit -q --no-verify -m", .shq("Second commit"))
   out <- capture.output(glog(1L))
   expect_length(out, 1L)
   expect_match(out, "Second commit")
@@ -295,7 +296,7 @@ test_that("`gcc()` passes its arguments to `git commit`", {
   local_temp_repo()
   writeLines("changed", "a.txt")
   git("add a.txt")
-  quietly(gcc("--no-verify", "-m", "'Via gcc'"))
+  quietly(gcc("--no-verify", "-m", .shq("Via gcc")))
   expect_equal(git("log -1 --format=%s")$stdout, "Via gcc")
 })
 
@@ -308,42 +309,34 @@ test_that("`grm()` removes a tracked file", {
 
 test_that("`gtn()`, `grv()` and `gcf()` print the tags, remotes and config", {
   local_temp_repo()
-  git("tag -a v1.0.0 -m 'Tag one'")
+  git("tag -a v1.0.0 -m", .shq("Tag one"))
   expect_match(capture.output(gtn()), "^v1.0.0 +Tag one")
   expect_equal(capture.output(grv()), "")       # no remote
-  remote <- withr::local_tempdir("gitr-remote-")
-  git("init -q --bare", remote)
-  git("remote add origin", remote)
+  remote <- local_bare_remote(push = FALSE)
   expect_length(capture.output(grv()), 2L)      # fetch and push
 })
 
 # Remote ----
-local_remote <- function(env = parent.frame()) {
-  remote <- withr::local_tempdir("gitr-remote-", .local_envir = env)
-  git("init -q --bare", remote)
-  git("remote add origin", remote)
-  git("push -q origin main")
-  invisible(remote)
-}
+local_remote <- local_bare_remote
 
 test_that("`gp()`, `gpu()`, `gpd()`, `gpf()` push to the remote", {
   local_temp_repo()
   remote <- local_remote()
   writeLines("b", "b.txt")
   git("add b.txt")
-  git("commit -q --no-verify -m 'Second commit'")
+  git("commit -q --no-verify -m", .shq("Second commit"))
   expect_true(length(capture.output(gpd())) >= 1L)     # dry-run: not pushed
   expect_equal(git("rev-list --count", "origin/main")$stdout, "1")
   quietly(gp("origin", "main"))
-  expect_equal(git("-C", remote, "rev-list --count main")$stdout, "2")
+  expect_equal(git("-C", .shq(remote), "rev-list --count main")$stdout, "2")
   # a new branch with `-u`
   git("checkout -q -b feature")
   quietly(gpu())
-  expect_true(any(grepl("feature", git("-C", remote, "branch --list")$stdout)))
+  expect_true(any(grepl("feature", git("-C", .shq(remote), "branch --list")$stdout)))
   # force with lease, after an amend
-  git("commit -q --amend --no-verify -m 'Amended'")
+  git("commit -q --amend --no-verify -m", .shq("Amended"))
   quietly(gpf())
-  expect_equal(git("-C", remote, "log -1 --format=%s feature")$stdout, "Amended")
+  expect_equal(git("-C", .shq(remote), "log -1 --format=%s feature")$stdout, "Amended")
 })
 
 test_that("`gfa()` fetches and `gpr()` pulls with a rebase", {
@@ -351,13 +344,13 @@ test_that("`gfa()` fetches and `gpr()` pulls with a rebase", {
   remote <- local_remote()
   # a 2nd clone pushes a commit
   other <- withr::local_tempdir("gitr-other-")
-  git("clone -q", remote, other)
-  git("-C", other, "config user.name Other")
-  git("-C", other, "config user.email other@e.com")
+  git("clone -q", .shq(remote), .shq(other))
+  git("-C", .shq(other), "config user.name Other")
+  git("-C", .shq(other), "config user.email other@e.com")
   writeLines("o", file.path(other, "o.txt"))
-  git("-C", other, "add o.txt")
-  git("-C", other, "commit -q --no-verify -m 'From the other'")
-  git("-C", other, "push -q origin main")
+  git("-C", .shq(other), "add o.txt")
+  git("-C", .shq(other), "commit -q --no-verify -m", .shq("From the other"))
+  git("-C", .shq(other), "push -q origin main")
   git("branch -q --set-upstream-to=origin/main main")
   quietly(gfa())
   expect_equal(git("rev-list --count main..origin/main")$stdout, "1")

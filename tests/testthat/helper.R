@@ -70,13 +70,13 @@ local_temp_repo <- function(branch = "main", env = parent.frame()) {
   withr::local_options(list(gitr_echo_cmd = FALSE), .local_envir = env)
   git("init -q")
   git("symbolic-ref HEAD", paste0("refs/heads/", branch))  # any git version
-  git("config user.name", "'Gandalf White'")
+  git("config user.name", .shq("Gandalf White"))
   git("config user.email whitewizard@middleearth.com")
   git("config commit.gpgsign false")      # not the user's global config
   git("config core.autocrlf false")
   writeLines("a", "a.txt")
   git("add a.txt")
-  git("commit -q --no-verify -m 'First commit'")
+  git("commit -q --no-verify -m", .shq("First commit"))
   invisible(dir)
 }
 
@@ -84,4 +84,21 @@ local_temp_repo <- function(branch = "main", env = parent.frame()) {
 quietly <- function(expr) {
   utils::capture.output(res <- suppressMessages(withVisible(expr)))
   if ( res$visible ) res$value else invisible(res$value)
+}
+
+
+# A bare repository as the remote `origin` of the repository of the test.
+# A bare repository has `HEAD` -> `master` unless `init.defaultBranch` is
+# set, and it is not on a CI runner: a clone of it then has no branch checked
+# out, and a push of `main` leaves the remote with no default. `push`: push
+# `main` too.
+local_bare_remote <- function(push = TRUE, env = parent.frame()) {
+  remote <- withr::local_tempdir("gitr-remote-", .local_envir = env)
+  git("init -q --bare", .shq(remote))
+  git("-C", .shq(remote), "symbolic-ref HEAD refs/heads/main")
+  git("remote add origin", .shq(remote))
+  if ( push ) {
+    git("push -q origin main")
+  }
+  invisible(remote)
 }

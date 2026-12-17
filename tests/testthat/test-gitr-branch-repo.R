@@ -49,9 +49,7 @@ test_that("`gitr_default_br()` is an error if there is none", {
 test_that("`gitr_default_br()` uses the default of the remote", {
   local_temp_repo("main")
   git("branch develop")
-  remote <- withr::local_tempdir("gitr-remote-")
-  git("init -q --bare", remote)
-  git("remote add origin", remote)
+  remote <- local_bare_remote(push = FALSE)
   git("push -q origin main develop")
   git("remote set-head origin develop")
   # `develop` is not one of main, trunk, master; `main` is, and was returned

@@ -8,9 +8,7 @@ sitrep <- function() {
 # Testing ----
 test_that("`gitr_sitrep()` reports a branch that is in sync with its upstream", {
   local_temp_repo()
-  remote <- withr::local_tempdir("gitr-remote-")
-  git("init -q --bare", remote)
-  git("remote add origin", remote)
+  remote <- local_bare_remote(push = FALSE)
   git("push -q -u origin main")
   out <- sitrep()
   expect_true("Current branch: main" %in% out)
@@ -24,28 +22,26 @@ test_that("`gitr_sitrep()` reports a branch that is in sync with its upstream", 
 
 test_that("`gitr_sitrep()` reports the commits ahead and behind the upstream", {
   local_temp_repo()
-  remote <- withr::local_tempdir("gitr-remote-")
-  git("init -q --bare", remote)
-  git("remote add origin", remote)
+  remote <- local_bare_remote(push = FALSE)
   git("push -q -u origin main")
   writeLines("b", "b.txt")
   git("add b.txt")
-  git("commit -q --no-verify -m 'Second commit'")
+  git("commit -q --no-verify -m", .shq("Second commit"))
   out <- sitrep()
   expect_true(any(grepl("is ahead of origin/main by 1 commit.", out)))
   expect_false(any(grepl("OK", out)))
   # 2 behind: a clone pushes 2 commits
   other <- withr::local_tempdir("gitr-other-")
-  git("clone -q", remote, other)
-  git("-C", other, "config user.name Other")
-  git("-C", other, "config user.email other@e.com")
-  git("-C", other, "reset -q --hard HEAD~0")
+  git("clone -q", .shq(remote), .shq(other))
+  git("-C", .shq(other), "config user.name Other")
+  git("-C", .shq(other), "config user.email other@e.com")
+  git("-C", .shq(other), "reset -q --hard HEAD~0")
   for ( f in c("o1.txt", "o2.txt") ) {
     writeLines(f, file.path(other, f))
-    git("-C", other, "add", f)
-    git("-C", other, "commit -q --no-verify -m", paste0("'Other ", f, "'"))
+    git("-C", .shq(other), "add", f)
+    git("-C", .shq(other), "commit -q --no-verify -m", .shq(paste0("Other ", f)))
   }
-  git("-C", other, "push -q origin main")
+  git("-C", .shq(other), "push -q origin main")
   git("fetch -q origin")
   out <- sitrep()
   expect_true(any(grepl("is behind origin/main by 2 commits.", out)))
