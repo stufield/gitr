@@ -322,12 +322,14 @@ gsts <- function(text = FALSE) {
   if ( is_git() ) {
     if ( text ) {
       out <- git("stash show --text")$stdout
-      tmp <- gsub("(^\\+.*$)", "\033[32m\\1\033[0m", out)
-      tmp <- gsub("(^\\-.*$)", "\033[31m\\1\033[0m", tmp)
+      tmp <- .color_diff(out)
     } else {
       out <- git("stash show")$stdout
-      tmp <- gsub("(\\+)", "\033[32m\\1\033[0m", out)
-      tmp <- gsub("(\\-)", "\033[31m\\1\033[0m", tmp)
+      tmp <- out
+      if ( !not_interactive() ) {
+        tmp <- gsub("(\\+)", "\033[32m\\1\033[0m", tmp)
+        tmp <- gsub("(\\-)", "\033[31m\\1\033[0m", tmp)
+      }
     }
     cat(tmp, sep = "\n")
     invisible(out)
@@ -446,9 +448,7 @@ gdf <- function(file = NULL, staged = FALSE) {
     } else {
       out <- git("diff --", .shq(file))$stdout
     }
-    tmp <- gsub("(^\\+.*$)", "\033[32m\\1\033[0m", out)
-    tmp <- gsub("(^\\-.*$)", "\033[31m\\1\033[0m", tmp)
-    cat(tmp, sep = "\n")
+    cat(.color_diff(out), sep = "\n")
     invisible(out)
   } else {
     invisible()
@@ -497,8 +497,13 @@ gcf <- function(global = FALSE) {
     # not a repository: do not show the *global* configuration instead
     return(invisible())
   }
-  gsub("(^.*)=(.*$)", "\033[31m\\1\033[0m = \033[36m\\2\033[0m", out$stdout) |>
-    cat(sep = "\n")
+  if ( not_interactive() ) {
+    cat(out$stdout, sep = "\n")
+  } else {
+    gsub("(^.*)=(.*$)", "\033[31m\\1\033[0m = \033[36m\\2\033[0m",
+         out$stdout) |>
+      cat(sep = "\n")
+  }
   invisible()
 }
 
