@@ -89,3 +89,63 @@ test_that("`.shq()` quotes only the values that need it", {
   expect_equal(.shq(1L), "1")
   expect_equal(.shq(character(0)), character(0))
 })
+
+test_that("`.onLoad()` warns when git cannot be found", {
+  withr::local_envvar(PATH = "")
+  withr::local_options(list(gitr_quiet = FALSE))
+  msgs <- testthat::capture_messages(res <- .onLoad())
+  expect_null(res)
+  expect_match(paste(msgs, collapse = ""), "Unable to confirm path to the 'git'")
+  expect_match(paste(msgs, collapse = ""), "Do you have 'git' installed?")
+})
+
+test_that("`.onLoad()` is quiet when git is found", {
+  skip_if(identical(unname(Sys.which("git")), ""), "git is not installed")
+  expect_length(testthat::capture_messages(.onLoad()), 0L)
+})
+
+test_that("colors are added for an interactive session only", {
+  x <- c("+added", "-removed", " same")
+  expect_equal(.color_diff(x), x)             # testing: not interactive
+  expect_equal(slug_color("a"), "a")
+  testthat::local_mocked_bindings(not_interactive = function() FALSE)
+  expect_equal(.color_diff(x),
+               c("\033[32m+added\033[0m", "\033[31m-removed\033[0m", " same"))
+  expect_equal(slug_color("a"), "\033[31ma\033[39m")
+  expect_equal(slug_color("a", "\033[32m"), "\033[32ma\033[39m")
+})
+
+test_that("`not_interactive()` is `TRUE` when testing or knitting", {
+  expect_true(not_interactive())
+  withr::local_envvar(TESTTHAT = "false")
+  withr::local_options(list(knitr.in.progress = TRUE))
+  expect_true(not_interactive())
+})
+
+test_that("`%||%` falls back for `NULL` and zero-length values", {
+  expect_equal(NULL %||% 1, 1)
+  expect_equal(character(0) %||% "a", "a")
+  expect_equal("b" %||% "a", "b")
+})
+
+test_that("`.inform()` prints, and `gitr_quiet` silences it", {
+  withr::local_options(list(gitr_quiet = FALSE))
+  out <- capture.output(msgs <- testthat::capture_messages(info("hello")))
+  expect_match(msgs, "hello")
+  withr::local_options(list(gitr_quiet = TRUE))
+  expect_silent(info("hello"))
+  expect_silent(done("hello"))
+  expect_silent(todo("hello"))
+  expect_silent(oops("hello"))
+})
+
+test_that("`.check_whole()` and `.check_branch()` are the checks of the values", {
+  expect_invisible(.check_whole(2L, "n", 1L))
+  expect_error(.check_whole(Inf), "`n` must be a single whole number >= 0.",
+               fixed = TRUE)
+  expect_error(.check_whole(0L, "k", 1L), "`k` must be a single whole number >= 1.",
+               fixed = TRUE)
+  expect_invisible(.check_branch(c("a", "b"), many = TRUE))
+  expect_error(.check_branch(c("a", "b")), "`branch` must be a single string.",
+               fixed = TRUE)
+})
