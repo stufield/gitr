@@ -25,7 +25,10 @@ NULL
 #' @export
 gitr_commit_msgs <- function(sha = NULL, n = 1L) {
   if ( is.null(sha) ) {  # do this first
+    # `n = 0` gave "" and then the message of `HEAD`
+    .check_whole(n, "n", 1L)
     sha <- git("log --format=%H -n", n)$stdout
+    sha <- sha[nzchar(sha)]   # no commits yet: "" -> character(0)
   } else {
     stopifnot(
       "`sha` must be `character(1)`." = length(sha) > 0L,
@@ -33,12 +36,21 @@ gitr_commit_msgs <- function(sha = NULL, n = 1L) {
       "`sha` cannot be empty ''."     = sha != "",
       "`sha` must be `character(1)`." = is.character(sha)
     )
+    # a SHA that is not a commit gave `""` and an echoed error for each of
+    #   the 2 `git log` calls, and no error
+    is_commit <- vapply(sha, function(.x) {
+      .git_ok("rev-parse --verify --quiet", .shq(paste0(.x, "^{commit}")))
+    }, NA)
+    if ( !all(is_commit) ) {
+      stop("Not a commit in this repository: ",
+           paste0("'", sha[!is_commit], "'", collapse = ", "), call. = FALSE)
+    }
   }
   lapply(sha, function(.x) {
     structure(
-      git("log --format=%B -1", .x, echo_cmd = FALSE)$stdout,
+      git("log --format=%B -1", .shq(.x), echo_cmd = FALSE)$stdout,
       sha    = gitr_trim_sha(.x),
-      author = git("log --format=%ae -1", .x, echo_cmd = FALSE)$stdout
+      author = git("log --format=%ae -1", .shq(.x), echo_cmd = FALSE)$stdout
     )
   })
 }
@@ -85,7 +97,11 @@ gitr_unstage <- function(file = NULL) {
     if ( is.null(file) ) {
       out <- git("reset HEAD")
     } else {
-      out <- git("reset HEAD", file)
+      stopifnot(
+        "`file` must be a character vector of paths." =
+          is.character(file) && !anyNA(file) && all(nzchar(file))
+      )
+      out <- git("reset HEAD --", .shq(file))   # a space split the path
     }
     cat(out$stdout, sep = "\n")
     invisible(out)
