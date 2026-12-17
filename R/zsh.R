@@ -481,10 +481,13 @@ gnuke <- function() {
 #'
 #' @export
 gcf <- function(global = FALSE) {
-  if ( !global && is_git() ) {
+  if ( global ) {
+    out <- git("config --list --global")
+  } else if ( is_git() ) {
     out <- git("config --list --local")
   } else {
-    out <- git("config --list --global")
+    # not a repository: do not show the *global* configuration instead
+    return(invisible())
   }
   gsub("(^.*)=(.*$)", "\033[31m\\1\033[0m = \033[36m\\2\033[0m", out$stdout) |>
     cat(sep = "\n")
