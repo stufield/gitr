@@ -98,12 +98,20 @@ gp <- function(...) {
   invisible()
 }
 
-#' @describeIn zsh `git push -u origin`.
+#' @describeIn zsh `git push -u origin <current branch>`.
 #'
 #' @export
 gpu <- function() {
   if ( is_git() ) {
-    git("push -u origin")
+    # with no branch, `git push -u origin` is "The current branch has no
+    #   upstream branch" unless `push.autoSetupRemote` (or
+    #   `push.default = current`) is in the user's git configuration
+    br <- gitr_current_br()
+    if ( is.null(br) ) {
+      stop("There is no current branch (a detached HEAD) to push.",
+           call. = FALSE)
+    }
+    git("push -u origin", .shq(br))
   }
   invisible()
 }

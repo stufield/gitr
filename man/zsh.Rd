@@ -186,7 +186,7 @@ this alias has been re-mapped to \code{\link[=gcc]{gcc()}}.
 
 \item \code{gp()}: \verb{git push}.
 
-\item \code{gpu()}: \verb{git push -u origin}.
+\item \code{gpu()}: \verb{git push -u origin <current branch>}.
 
 \item \code{gpd()}: \verb{git push --dry-run}.
 
