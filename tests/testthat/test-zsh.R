@@ -377,3 +377,22 @@ test_that("the aliases do nothing, quietly, outside a repository", {
     expect_null(res)
   }
 })
+
+test_that("`gpu()` pushes a new branch and sets its upstream, with no config", {
+  # `git push -u origin` alone fails ("has no upstream branch") unless the
+  #   user has `push.autoSetupRemote`; so the test is with a clean config
+  withr::local_envvar(GIT_CONFIG_GLOBAL = nullfile(), GIT_CONFIG_NOSYSTEM = "1")
+  local_temp_repo()
+  remote <- local_bare_remote()
+  git("checkout -q -b feature")
+  quietly(gpu())
+  expect_true(any(grepl("feature", git("-C", .shq(remote), "branch --list")$stdout)))
+  expect_equal(git("rev-parse --abbrev-ref @{upstream}")$stdout,
+               "origin/feature")
+})
+
+test_that("`gpu()` is an error for a detached HEAD", {
+  local_temp_repo()
+  git("checkout -q --detach")
+  expect_error(gpu(), "no current branch", fixed = TRUE)
+})
