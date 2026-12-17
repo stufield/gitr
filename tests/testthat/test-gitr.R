@@ -69,6 +69,17 @@ test_that("`git_version()` returns the correct expected value", {
   expect_equal(git_version(), ver)
 })
 
+test_that("`git_version()` is a 3 part version, of any major version", {
+  expect_match(git_version(), "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+  # the version is taken from the text of `git --version`
+  fake <- function(txt) {
+    gsub(".*?([0-9]+\\.[0-9]+\\.[0-9]+).*", "\\1", txt, perl = TRUE)
+  }
+  expect_equal(fake("git version 2.39.3 (Apple Git-145)"), "2.39.3")
+  expect_equal(fake("git version 2.43.0.windows.1"), "2.43.0")
+  expect_equal(fake("git version 10.2.15"), "10.2.15")  # was `[1-3]`
+})
+
 test_that("`.shq()` quotes only the values that need it", {
   expect_equal(.shq(c("main", "feature/x-1.2", "v1.0.0", "a@b", "HEAD~1x")),
                c("main", "feature/x-1.2", "v1.0.0", "a@b", "'HEAD~1x'"))

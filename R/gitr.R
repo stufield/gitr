@@ -82,5 +82,5 @@ is_git <- function() {
 #' @export
 git_version <- function() {
   ver <- git("--version", echo_cmd = FALSE)$stdout
-  gsub(".*([1-3]\\.[0-9]{1,3}\\.[0-9]{1,3}).*", "\\1", ver)
+  gsub(".*?([0-9]+\\.[0-9]+\\.[0-9]+).*", "\\1", ver, perl = TRUE)
 }
