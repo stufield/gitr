@@ -65,3 +65,36 @@ test_that("`gitr_checkout()` creates a new branch, then switches back to it", {
   quietly(gitr_checkout("feature/new-1"))      # exists: no `-b`
   expect_equal(gitr_current_br(), "feature/new-1")
 })
+
+test_that("`gitr_checkout()` needs a `branch` or a `file`, not both", {
+  local_temp_repo()
+  expect_error(gitr_checkout(), "You must pass a either `branch` or a `file`")
+  expect_error(gitr_checkout("main", "a.txt"),
+               "You cannot pass *both* a `branch` and a `file`", fixed = TRUE)
+})
+
+test_that("`gitr_checkout()` is `NULL` outside a repository", {
+  dir <- withr::local_tempdir("gitr-not-a-repo-")
+  withr::local_dir(dir)
+  withr::local_options(list(gitr_echo_cmd = FALSE))
+  expect_null(suppressMessages(quietly(gitr_checkout("main"))))
+})
+
+test_that("`gitr_checkout()` refuses a branch named like a tracked file", {
+  local_temp_repo()
+  expect_error(gitr_checkout("a.txt"),
+               "`branch` cannot have the same name as a tracked file.",
+               fixed = TRUE)
+})
+
+test_that("`gitr_checkout()` reports the number of paths it restores", {
+  local_temp_repo()
+  withr::local_options(list(gitr_echo_cmd = TRUE))
+  writeLines("changed", "a.txt")
+  out <- capture.output(gitr_checkout(file = "a.txt"))
+  expect_true("Updated 1 path from the index" %in% out)
+  out <- capture.output(gitr_checkout(file = "a.txt"))     # nothing to do
+  expect_true("Updated 0 paths from the index" %in% out)
+  out <- capture.output(gitr_checkout("feature"))          # new branch
+  expect_true(any(grepl("Switched to a new branch 'feature'", out)))
+})
