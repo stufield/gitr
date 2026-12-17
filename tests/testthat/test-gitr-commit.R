@@ -207,3 +207,72 @@ test_that("`gitr_staged()` is `NULL` outside a repository", {
   withr::local_options(list(gitr_echo_cmd = FALSE))
   expect_null(suppressMessages(quietly(gitr_staged())))
 })
+
+test_that("`gitr_reset_soft()` un-commits the `n` most recent commits", {
+  local_temp_repo()
+  commit_file("b.txt", "Second commit")
+  commit_file("c.txt", "Third commit")
+  quietly(gitr_reset_soft(2L))
+  expect_equal(git("log -1 --format=%s")$stdout, "First commit")
+  expect_equal(gitr_staged(), c("b.txt", "c.txt"))   # kept, staged
+})
+
+test_that("`gitr_uncommit()` is `gitr_reset_soft(1L)`", {
+  local_temp_repo()
+  commit_file("b.txt", "Second commit")
+  quietly(gitr_uncommit())
+  expect_equal(git("log -1 --format=%s")$stdout, "First commit")
+  expect_equal(gitr_staged(), "b.txt")
+})
+
+test_that("`gitr_reset_soft(n =)` must be a whole number >= 1", {
+  local_temp_repo()
+  # `n = "1; touch pwned"` ran the 2nd command; `n = 0` did nothing
+  for ( bad in list(0L, -1L, 1.5, NA, "1; touch pwned", c(1L, 2L)) ) {
+    expect_error(gitr_reset_soft(bad),
+                 "`n` must be a single whole number >= 1.", fixed = TRUE)
+  }
+  expect_false(file.exists("pwned"))
+})
+
+test_that("`gitr_reset_hard()` resets to the same branch of `origin`", {
+  local_temp_repo()
+  remote <- withr::local_tempdir("gitr-remote-")
+  git("init -q --bare", remote)
+  git("remote add origin", remote)
+  git("push -q origin main")
+  git("fetch -q origin")
+  pushed <- gitr_current_sha()
+  commit_file("b.txt", "Not pushed")
+  expect_false(gitr_current_sha() == pushed)
+  quietly(gitr_reset_hard())
+  expect_equal(gitr_current_sha(), pushed)
+})
+
+test_that("`gitr_reset_hard()` is an error for a detached HEAD", {
+  local_temp_repo()
+  git("checkout -q --detach")
+  # was `git reset --hard origin/`
+  expect_error(gitr_reset_hard(), "no current branch", fixed = TRUE)
+})
+
+test_that("`gitr_diff_commits()` prints the diff of 2 commits", {
+  local_temp_repo()
+  commit_file("b.txt", "Second commit")
+  out <- capture.output(gitr_diff_commits())
+  expect_true("+b.txt" %in% out)
+  expect_true(any(grepl("^diff --git a/b.txt b/b.txt", out)))
+  # `top`, `n`: 3 commits back to 2 back
+  commit_file("c.txt", "Third commit")
+  out <- capture.output(gitr_diff_commits(top = 1L, n = 3L))
+  expect_true(all(c("+b.txt", "+c.txt") %in% out))
+})
+
+test_that("`gitr_diff_commits()` checks `top` and `n`", {
+  local_temp_repo()
+  expect_error(gitr_diff_commits(top = 0L), "`top` must be a single whole")
+  expect_error(gitr_diff_commits(n = 1L), "`n` must be a single whole")
+  expect_error(gitr_diff_commits(top = 3L, n = 2L),
+               "`n` must be greater than `top`", fixed = TRUE)
+  expect_error(gitr_diff_commits(top = 1.5), "`top` must be a single whole")
+})
