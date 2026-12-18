@@ -42,11 +42,9 @@ build: docs
 	@ cd ..;\
 	$(RCMD) build --resave-data $(PKGSRC)
 
-check:
-	@ $(RSCRIPT) \
-	-e "args <- c('--no-manual', '--as-cran', '--no-build-vignettes', '--timings')" \
-	-e "build_args <- c('--no-manual', '--no-resave-data')" \
-	-e "rcmdcheck::rcmdcheck(args = args, build_args = build_args)"
+check: build
+	@ cd ..;\
+	$(RCMD) check --no-manual $(PKGNAME)_$(PKGVERS).tar.gz
 
 install:
 	@ R CMD INSTALL --use-vanilla --preclean --resave-data .
