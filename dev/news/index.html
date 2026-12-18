@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gitr</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,9 +36,13 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="gitr-development-version">gitr (development version)<a class="anchor" aria-label="anchor" href="#gitr-development-version"></a></h2>
+<ul><li>
+</li></ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0" id="gitr-020">gitr 0.2.0<a class="anchor" aria-label="anchor" href="#gitr-020"></a></h2>
 <div class="section level3">
-<h3 id="breaking-changes-warning-development-version">Breaking changes <span class="emoji" data-emoji="warning">⚠️</span>
-<a class="anchor" aria-label="anchor" href="#breaking-changes-warning-development-version"></a></h3>
+<h3 id="breaking-changes-warning-0-2-0">Breaking changes <span class="emoji" data-emoji="warning">⚠️</span>
+<a class="anchor" aria-label="anchor" href="#breaking-changes-warning-0-2-0"></a></h3>
 <p>No function is removed or renamed, and no signature changes. These calls used to run (or gave a wrong result) and now give a different result or an error:</p>
 <table class="table"><colgroup><col width="31%"><col width="39%"><col width="29%"></colgroup><thead><tr><th>Call</th>
 <th>Before</th>
@@ -128,8 +132,8 @@
 </td>
 </tr></tbody></table></div>
 <div class="section level3">
-<h3 id="bugs-bug-development-version">Bugs <span class="emoji" data-emoji="bug">🐛</span>
-<a class="anchor" aria-label="anchor" href="#bugs-bug-development-version"></a></h3>
+<h3 id="bugs-bug-0-2-0">Bugs <span class="emoji" data-emoji="bug">🐛</span>
+<a class="anchor" aria-label="anchor" href="#bugs-bug-0-2-0"></a></h3>
 <ul><li>
 <strong>Shell quoting.</strong> <code><a href="../reference/git.html">git()</a></code> pastes its arguments into 1 command line, so a value with a space was split, and one with <code>;</code>, <code>$()</code> or a backtick ran another command. The values that the functions pass are now quoted (new internal <code>.shq()</code>): the branch, file, SHA, commit message and range. <code><a href="../reference/git.html">git()</a></code> itself is unchanged: you still write the whole command.</li>
 <li>A tracked file with a non-ASCII name was “not tracked” for <code><a href="../reference/checkout.html">gitr_checkout()</a></code> (<code>git ls-files</code> quotes it as <code>"\303\251.qmd"</code>), and a file named like a branch switched branches in place of restoring the file (files now follow <code>--</code>).</li>
@@ -147,8 +151,8 @@
 <code><a href="../reference/zsh.html">gpu()</a></code> pushed with <code>git push -u origin</code>, which fails for a new branch unless the user’s git has <code>push.autoSetupRemote</code>. It names the branch.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="tests-test_tube-development-version">Tests <span class="emoji" data-emoji="test_tube">🧪</span>
-<a class="anchor" aria-label="anchor" href="#tests-test_tube-development-version"></a></h3>
+<h3 id="tests-test_tube-0-2-0">Tests <span class="emoji" data-emoji="test_tube">🧪</span>
+<a class="anchor" aria-label="anchor" href="#tests-test_tube-0-2-0"></a></h3>
 <ul><li><p>Coverage is 98%, from 15%. The tests do not depend on the user’s git configuration (<code>init.defaultBranch</code>, <code>push.autoSetupRemote</code>), as they first did, so they pass on the CI runners. The older tests, in a worktree, also run from the detached, shallow checkout of a pull request. The new tests run in a throw-away repository (<code>local_temp_repo()</code> in the test helper), in <code>test-*-repo.R</code> files with no <code>skip_if_not(is_git())</code>, so they also run in <code>R CMD check</code> and <code>covr</code>. The older tests, in a worktree of this repository, are unchanged and still need it.</p></li>
 <li><p><code><a href="../reference/sitrep.html">gitr_sitrep()</a></code>, <code><a href="../reference/commit.html">gitr_staged()</a></code>, <code><a href="../reference/commit.html">scrape_commits()</a></code>, <code><a href="../reference/lint.html">lint_commit_msg()</a></code>, <code><a href="../reference/pr.html">gitr_pr_sha()</a></code> and most of the aliases had no tests.</p></li>
 <li>

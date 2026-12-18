@@ -2,6 +2,10 @@
 
 ## gitr (development version)
 
+- 
+
+## gitr 0.2.0
+
 ### Breaking changes ⚠️
 
 No function is removed or renamed, and no signature changes. These calls

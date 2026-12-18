@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="index.html">gitr</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,7 +92,7 @@
 </h4>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/git.html">git_version</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "2.49.0"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "2.56.0"</span></span></code></pre></div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/branch.html">gitr_current_br</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "main"</span></span></code></pre></div>
@@ -101,7 +101,7 @@
 <span><span class="co">#&gt; [1] "main"</span></span></code></pre></div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/branch.html">gitr_local_br</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "main"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "main"                    "rc-feature-improvements"</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="the-core-engine">The Core Engine<a class="anchor" aria-label="anchor" href="#the-core-engine"></a>
@@ -121,19 +121,21 @@
 <span><span class="fu"><a href="reference/git.html">git</a></span><span class="op">(</span><span class="st">"branch -av"</span><span class="op">)</span><span class="op">$</span><span class="va">stdout</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span>sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running git branch -av </span></span>
-<span><span class="co">#&gt;   foo                                    c3b92f7 Added release_notes to Makefile</span></span>
-<span><span class="co">#&gt; * main                                   c3b92f7 Added release_notes to Makefile</span></span>
+<span><span class="co">#&gt;   foo                                    30e526c Update `NEWS.md` and the word list</span></span>
+<span><span class="co">#&gt; * main                                   30e526c Update `NEWS.md` and the word list</span></span>
+<span><span class="co">#&gt;   rc-feature-improvements                54cdaab Update `NEWS.md` and the word list</span></span>
 <span><span class="co">#&gt;   remotes/origin/HEAD                    -&gt; origin/main</span></span>
 <span><span class="co">#&gt;   remotes/origin/bugfix-get-pr-sha       ce27db7 Fix bug in get_pr_sha() (#11)</span></span>
-<span><span class="co">#&gt;   remotes/origin/gh-pages                7b2749c Built site for gitr@0.1.0.9000: c3b92f7</span></span>
-<span><span class="co">#&gt;   remotes/origin/main                    c3b92f7 Added release_notes to Makefile</span></span>
+<span><span class="co">#&gt;   remotes/origin/gh-pages                f3841e6 Built site for gitr@0.1.0.9000: 4a85cef</span></span>
+<span><span class="co">#&gt;   remotes/origin/main                    30e526c Update `NEWS.md` and the word list</span></span>
 <span><span class="co">#&gt;   remotes/origin/prep-for-cran           bb5a9bf Clean up URLs</span></span>
-<span><span class="co">#&gt;   remotes/origin/submit-cran-0.1.0       9d30397 Increment version number</span></span>
+<span><span class="co">#&gt;   remotes/origin/rc-feature-improvements 54cdaab Update `NEWS.md` and the word list</span></span>
+<span><span class="co">#&gt;   remotes/origin/re-submit-cran-0.0.2    ab9ece7 Increment version number</span></span>
 <span><span class="co">#&gt;   remotes/origin/update-pkgdown-new-look 0018001 Update GHAs</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/git.html">git</a></span><span class="op">(</span><span class="st">"branch -D foo"</span><span class="op">)</span><span class="op">$</span><span class="va">stdout</span></span>
 <span><span class="co">#&gt; Running git branch -D foo</span></span>
-<span><span class="co">#&gt; [1] "Deleted branch foo (was c3b92f7)."</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "Deleted branch foo (was 30e526c)."</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="committing">Committing<a class="anchor" aria-label="anchor" href="#committing"></a>
@@ -142,33 +144,56 @@
 <code class="sourceCode R"><span><span class="fu"><a href="reference/commit.html">gitr_commit_msgs</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running git log --format=%H -n 3</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt; [1] "Added release_notes to Makefile" ""                               </span></span>
+<span><span class="co">#&gt;  [1] "Update `NEWS.md` and the word list"                        </span></span>
+<span><span class="co">#&gt;  [2] ""                                                          </span></span>
+<span><span class="co">#&gt;  [3] "- Add a table of the changes in behavior (before and now),"</span></span>
+<span><span class="co">#&gt;  [4] "  the bugs fixed (shell quoting, files, tags, outside a"   </span></span>
+<span><span class="co">#&gt;  [5] "  repository), and the tests (coverage 15% to 98%)"        </span></span>
+<span><span class="co">#&gt;  [6] "- `gitr_default_br()` is explicit: the remote's default is"</span></span>
+<span><span class="co">#&gt;  [7] "  asked first, e.g. `main` over a local `master`"          </span></span>
+<span><span class="co">#&gt;  [8] "- `gpu()` pushes the branch by name"                       </span></span>
+<span><span class="co">#&gt;  [9] "- Add `WIP` and `backtick` to `inst/WORDLIST`"             </span></span>
+<span><span class="co">#&gt; [10] ""                                                          </span></span>
 <span><span class="co">#&gt; attr(,"sha")</span></span>
-<span><span class="co">#&gt; [1] "c3b92f7"</span></span>
+<span><span class="co">#&gt; [1] "30e526c"</span></span>
 <span><span class="co">#&gt; attr(,"author")</span></span>
 <span><span class="co">#&gt; [1] "stu.g.field@gmail.com"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; [1] "Bump to dev version" ""                   </span></span>
+<span><span class="co">#&gt; [1] "Fix a lint test that failed in a non-UTF-8 locale"           </span></span>
+<span><span class="co">#&gt; [2] ""                                                            </span></span>
+<span><span class="co">#&gt; [3] "- The test looked for the literal `\\u2716` (no sha) in the" </span></span>
+<span><span class="co">#&gt; [4] "  warnings. In a non-UTF-8 locale (R 4.1 on Windows) R"      </span></span>
+<span><span class="co">#&gt; [5] "  writes it as `&lt;U+2716&gt;`, so it was not found"              </span></span>
+<span><span class="co">#&gt; [6] "- Match the placeholder in the parentheses instead, and that"</span></span>
+<span><span class="co">#&gt; [7] "  it is not a sha"                                           </span></span>
+<span><span class="co">#&gt; [8] ""                                                            </span></span>
 <span><span class="co">#&gt; attr(,"sha")</span></span>
-<span><span class="co">#&gt; [1] "e8843c7"</span></span>
+<span><span class="co">#&gt; [1] "3eb839a"</span></span>
 <span><span class="co">#&gt; attr(,"author")</span></span>
 <span><span class="co">#&gt; [1] "stu.g.field@gmail.com"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[3]]</span></span>
-<span><span class="co">#&gt; [1] "Increment version number" ""                        </span></span>
+<span><span class="co">#&gt; [1] "Fix two tests that failed on Windows"                        </span></span>
+<span><span class="co">#&gt; [2] ""                                                            </span></span>
+<span><span class="co">#&gt; [3] "- `.shq()` quotes with `shQuote()`, which is `\"` on Windows"</span></span>
+<span><span class="co">#&gt; [4] "  and `'` elsewhere. The test of it expected `'`: compare"   </span></span>
+<span><span class="co">#&gt; [5] "  with `shQuote()`"                                          </span></span>
+<span><span class="co">#&gt; [6] "- Skip the `gpu()` test on Windows: with `GIT_CONFIG_GLOBAL`"</span></span>
+<span><span class="co">#&gt; [7] "  set to the null file, nothing was pushed there"            </span></span>
+<span><span class="co">#&gt; [8] ""                                                            </span></span>
 <span><span class="co">#&gt; attr(,"sha")</span></span>
-<span><span class="co">#&gt; [1] "9d30397"</span></span>
+<span><span class="co">#&gt; [1] "75a516c"</span></span>
 <span><span class="co">#&gt; attr(,"author")</span></span>
 <span><span class="co">#&gt; [1] "stu.g.field@gmail.com"</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/zsh.html">glog</a></span><span class="op">(</span><span class="fl">5L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running git log --oneline --graph --decorate -n 5 </span></span>
-<span><span class="co">#&gt; * c3b92f7 (HEAD -&gt; main, origin/main, origin/HEAD) Added release_notes to Makefile</span></span>
-<span><span class="co">#&gt; * e8843c7 Bump to dev version</span></span>
-<span><span class="co">#&gt; * 9d30397 (tag: v0.1.0, origin/submit-cran-0.1.0) Increment version number</span></span>
-<span><span class="co">#&gt; * dac226e Update CRAN comments for release</span></span>
-<span><span class="co">#&gt; * a475a5e Update NEWS for v0.1.0</span></span></code></pre></div>
+<span><span class="co">#&gt; * 30e526c (HEAD -&gt; main, origin/main, origin/HEAD) Update `NEWS.md` and the word list</span></span>
+<span><span class="co">#&gt; * 3eb839a Fix a lint test that failed in a non-UTF-8 locale</span></span>
+<span><span class="co">#&gt; * 75a516c Fix two tests that failed on Windows</span></span>
+<span><span class="co">#&gt; * a9d03d3 Give the worktree tests a default branch in CI</span></span>
+<span><span class="co">#&gt; * 46929cc Run the worktree tests from a detached HEAD</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">git_diffcommits</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
@@ -198,7 +223,7 @@
 <span></span>
 <span><span class="fu"><a href="reference/sha.html">gitr_current_sha</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running git rev-parse HEAD</span></span>
-<span><span class="co">#&gt; [1] "c3b92f7"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "30e526c"</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="tags">Tags<a class="anchor" aria-label="anchor" href="#tags"></a>
@@ -212,49 +237,53 @@
 <span><span class="co">#&gt; v0.1.0 v0.1.0 160b5d7    9d30397 Release of v0.1.0 Stu Field &lt;stu.g.field@gmail.com&gt; stu.g.field</span></span>
 <span><span class="co">#&gt; v0.0.2 v0.0.2 4c4805d    2ffe6bd Release of v0.0.2 Stu Field &lt;stu.g.field@gmail.com&gt; stu.g.field</span></span>
 <span><span class="co">#&gt; v0.0.1 v0.0.1 fc7e99a    5e98f89 Release of v0.0.1 Stu Field &lt;stu.g.field@gmail.com&gt; stu.g.field</span></span>
-<span><span class="co">#&gt;                               tagdate size                              path</span></span>
-<span><span class="co">#&gt; v0.1.0 Mon Apr 21 08:44:43 2025 -0600  148 /Users/runner/work/gitr/gitr/.git</span></span>
-<span><span class="co">#&gt; v0.0.2 Sat Apr 12 15:50:09 2025 -0600  148 /Users/runner/work/gitr/gitr/.git</span></span>
-<span><span class="co">#&gt; v0.0.1 Wed Feb 15 12:53:58 2023 -0700  148 /Users/runner/work/gitr/gitr/.git</span></span></code></pre></div>
+<span><span class="co">#&gt;                               tagdate size                           path</span></span>
+<span><span class="co">#&gt; v0.1.0 Mon Apr 21 08:44:43 2025 -0600  148 /Users/sfield/github/gitr/.git</span></span>
+<span><span class="co">#&gt; v0.0.2 Sat Apr 12 15:50:09 2025 -0600  148 /Users/sfield/github/gitr/.git</span></span>
+<span><span class="co">#&gt; v0.0.1 Wed Feb 15 12:53:58 2023 -0700  148 /Users/sfield/github/gitr/.git</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="situation-report">Situation Report<a class="anchor" aria-label="anchor" href="#situation-report"></a>
 </h4>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/sitrep.html">gitr_sitrep</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Using Git version: 2.49.0</span></span>
+<span><span class="co">#&gt; Using Git version: 2.56.0</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Current branch: main</span></span>
 <span><span class="co">#&gt; Default branch: main</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Repo status:</span></span>
 <span><span class="co">#&gt; Running git status -s </span></span>
-<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; M  DESCRIPTION</span></span>
+<span><span class="co">#&gt; M  NEWS.md</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Branches:</span></span>
 <span><span class="co">#&gt; Running git branch -a </span></span>
 <span><span class="co">#&gt; * main</span></span>
+<span><span class="co">#&gt;   rc-feature-improvements</span></span>
 <span><span class="co">#&gt;   remotes/origin/HEAD -&gt; origin/main</span></span>
 <span><span class="co">#&gt;   remotes/origin/bugfix-get-pr-sha</span></span>
 <span><span class="co">#&gt;   remotes/origin/gh-pages</span></span>
 <span><span class="co">#&gt;   remotes/origin/main</span></span>
 <span><span class="co">#&gt;   remotes/origin/prep-for-cran</span></span>
-<span><span class="co">#&gt;   remotes/origin/submit-cran-0.1.0</span></span>
+<span><span class="co">#&gt;   remotes/origin/rc-feature-improvements</span></span>
+<span><span class="co">#&gt;   remotes/origin/re-submit-cran-0.0.2</span></span>
 <span><span class="co">#&gt;   remotes/origin/update-pkgdown-new-look</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Local status:</span></span>
 <span><span class="co">#&gt; ✓ OK</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Upstream remotes: origin</span></span>
-<span><span class="co">#&gt; * main c3b92f7 [origin/main] Added release_notes to Makefile</span></span>
+<span><span class="co">#&gt; * main                    30e526c [origin/main] Update `NEWS.md` and the word list</span></span>
+<span><span class="co">#&gt;   rc-feature-improvements 54cdaab [origin/rc-feature-improvements] Update `NEWS.md` and the word list</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Commit log: main</span></span>
 <span><span class="co">#&gt; Running git log --oneline --graph --decorate -n 5 </span></span>
-<span><span class="co">#&gt; * c3b92f7 (HEAD -&gt; main, origin/main, origin/HEAD) Added release_notes to Makefile</span></span>
-<span><span class="co">#&gt; * e8843c7 Bump to dev version</span></span>
-<span><span class="co">#&gt; * 9d30397 (tag: v0.1.0, origin/submit-cran-0.1.0) Increment version number</span></span>
-<span><span class="co">#&gt; * dac226e Update CRAN comments for release</span></span>
-<span><span class="co">#&gt; * a475a5e Update NEWS for v0.1.0</span></span></code></pre></div>
+<span><span class="co">#&gt; * 30e526c (HEAD -&gt; main, origin/main, origin/HEAD) Update `NEWS.md` and the word list</span></span>
+<span><span class="co">#&gt; * 3eb839a Fix a lint test that failed in a non-UTF-8 locale</span></span>
+<span><span class="co">#&gt; * 75a516c Fix two tests that failed on Windows</span></span>
+<span><span class="co">#&gt; * a9d03d3 Give the worktree tests a default branch in CI</span></span>
+<span><span class="co">#&gt; * 46929cc Run the worktree tests from a detached HEAD</span></span></code></pre></div>
 <hr>
 </div>
 </div>
@@ -458,8 +487,8 @@
 </h4>
 <table class="table">
 <colgroup>
-<col width="17%">
-<col width="82%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
 <th align="left">alias</th>
