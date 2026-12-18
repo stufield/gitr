@@ -6,7 +6,7 @@
 <!-- badges: start -->
 
 ![GitHub
-version](https://img.shields.io/badge/Version-0.1.0.9000-success.svg?style=flat&logo=github)
+version](https://img.shields.io/badge/Version-0.2.0-success.svg?style=flat&logo=github)
 [![CRAN
 status](http://www.r-pkg.org/badges/version/gitr)](https://cran.r-project.org/package=gitr)
 [![R-CMD-check](https://github.com/stufield/gitr/workflows/R-CMD-check/badge.svg)](https://github.com/stufield/gitr/actions)
@@ -81,7 +81,7 @@ actions:
 
 ``` r
 git_version()
-#> [1] "2.49.0"
+#> [1] "2.56.0"
 ```
 
 ``` r
@@ -96,7 +96,7 @@ gitr_default_br()
 
 ``` r
 gitr_local_br()
-#> [1] "main"
+#> [1] "main"                    "rc-feature-improvements"
 ```
 
 #### The Core Engine
@@ -116,19 +116,21 @@ gitr_local_br()
 git("branch -av")$stdout |>
   cat(sep = "\n")
 #> Running git branch -av 
-#>   foo                                    c3b92f7 Added release_notes to Makefile
-#> * main                                   c3b92f7 Added release_notes to Makefile
+#>   foo                                    30e526c Update `NEWS.md` and the word list
+#> * main                                   30e526c Update `NEWS.md` and the word list
+#>   rc-feature-improvements                54cdaab Update `NEWS.md` and the word list
 #>   remotes/origin/HEAD                    -> origin/main
 #>   remotes/origin/bugfix-get-pr-sha       ce27db7 Fix bug in get_pr_sha() (#11)
-#>   remotes/origin/gh-pages                7b2749c Built site for gitr@0.1.0.9000: c3b92f7
-#>   remotes/origin/main                    c3b92f7 Added release_notes to Makefile
+#>   remotes/origin/gh-pages                f3841e6 Built site for gitr@0.1.0.9000: 4a85cef
+#>   remotes/origin/main                    30e526c Update `NEWS.md` and the word list
 #>   remotes/origin/prep-for-cran           bb5a9bf Clean up URLs
-#>   remotes/origin/submit-cran-0.1.0       9d30397 Increment version number
+#>   remotes/origin/rc-feature-improvements 54cdaab Update `NEWS.md` and the word list
+#>   remotes/origin/re-submit-cran-0.0.2    ab9ece7 Increment version number
 #>   remotes/origin/update-pkgdown-new-look 0018001 Update GHAs
 
 git("branch -D foo")$stdout
 #> Running git branch -D foo
-#> [1] "Deleted branch foo (was c3b92f7)."
+#> [1] "Deleted branch foo (was 30e526c)."
 ```
 
 #### Committing
@@ -137,23 +139,46 @@ git("branch -D foo")$stdout
 gitr_commit_msgs(n = 3L)
 #> Running git log --format=%H -n 3
 #> [[1]]
-#> [1] "Added release_notes to Makefile" ""                               
+#>  [1] "Update `NEWS.md` and the word list"                        
+#>  [2] ""                                                          
+#>  [3] "- Add a table of the changes in behavior (before and now),"
+#>  [4] "  the bugs fixed (shell quoting, files, tags, outside a"   
+#>  [5] "  repository), and the tests (coverage 15% to 98%)"        
+#>  [6] "- `gitr_default_br()` is explicit: the remote's default is"
+#>  [7] "  asked first, e.g. `main` over a local `master`"          
+#>  [8] "- `gpu()` pushes the branch by name"                       
+#>  [9] "- Add `WIP` and `backtick` to `inst/WORDLIST`"             
+#> [10] ""                                                          
 #> attr(,"sha")
-#> [1] "c3b92f7"
+#> [1] "30e526c"
 #> attr(,"author")
 #> [1] "stu.g.field@gmail.com"
 #> 
 #> [[2]]
-#> [1] "Bump to dev version" ""                   
+#> [1] "Fix a lint test that failed in a non-UTF-8 locale"           
+#> [2] ""                                                            
+#> [3] "- The test looked for the literal `\\u2716` (no sha) in the" 
+#> [4] "  warnings. In a non-UTF-8 locale (R 4.1 on Windows) R"      
+#> [5] "  writes it as `<U+2716>`, so it was not found"              
+#> [6] "- Match the placeholder in the parentheses instead, and that"
+#> [7] "  it is not a sha"                                           
+#> [8] ""                                                            
 #> attr(,"sha")
-#> [1] "e8843c7"
+#> [1] "3eb839a"
 #> attr(,"author")
 #> [1] "stu.g.field@gmail.com"
 #> 
 #> [[3]]
-#> [1] "Increment version number" ""                        
+#> [1] "Fix two tests that failed on Windows"                        
+#> [2] ""                                                            
+#> [3] "- `.shq()` quotes with `shQuote()`, which is `\"` on Windows"
+#> [4] "  and `'` elsewhere. The test of it expected `'`: compare"   
+#> [5] "  with `shQuote()`"                                          
+#> [6] "- Skip the `gpu()` test on Windows: with `GIT_CONFIG_GLOBAL`"
+#> [7] "  set to the null file, nothing was pushed there"            
+#> [8] ""                                                            
 #> attr(,"sha")
-#> [1] "9d30397"
+#> [1] "75a516c"
 #> attr(,"author")
 #> [1] "stu.g.field@gmail.com"
 ```
@@ -161,11 +186,11 @@ gitr_commit_msgs(n = 3L)
 ``` r
 glog(5L)
 #> Running git log --oneline --graph --decorate -n 5 
-#> * c3b92f7 (HEAD -> main, origin/main, origin/HEAD) Added release_notes to Makefile
-#> * e8843c7 Bump to dev version
-#> * 9d30397 (tag: v0.1.0, origin/submit-cran-0.1.0) Increment version number
-#> * dac226e Update CRAN comments for release
-#> * a475a5e Update NEWS for v0.1.0
+#> * 30e526c (HEAD -> main, origin/main, origin/HEAD) Update `NEWS.md` and the word list
+#> * 3eb839a Fix a lint test that failed in a non-UTF-8 locale
+#> * 75a516c Fix two tests that failed on Windows
+#> * a9d03d3 Give the worktree tests a default branch in CI
+#> * 46929cc Run the worktree tests from a detached HEAD
 ```
 
 ``` r
@@ -205,7 +230,7 @@ gitr_trim_sha(c("foo", "d670c93"))   # vectorized
 
 gitr_current_sha()
 #> Running git rev-parse HEAD
-#> [1] "c3b92f7"
+#> [1] "30e526c"
 ```
 
 #### Tags
@@ -221,49 +246,53 @@ gitr_tag_info()
 #> v0.1.0 v0.1.0 160b5d7    9d30397 Release of v0.1.0 Stu Field <stu.g.field@gmail.com> stu.g.field
 #> v0.0.2 v0.0.2 4c4805d    2ffe6bd Release of v0.0.2 Stu Field <stu.g.field@gmail.com> stu.g.field
 #> v0.0.1 v0.0.1 fc7e99a    5e98f89 Release of v0.0.1 Stu Field <stu.g.field@gmail.com> stu.g.field
-#>                               tagdate size                              path
-#> v0.1.0 Mon Apr 21 08:44:43 2025 -0600  148 /Users/runner/work/gitr/gitr/.git
-#> v0.0.2 Sat Apr 12 15:50:09 2025 -0600  148 /Users/runner/work/gitr/gitr/.git
-#> v0.0.1 Wed Feb 15 12:53:58 2023 -0700  148 /Users/runner/work/gitr/gitr/.git
+#>                               tagdate size                           path
+#> v0.1.0 Mon Apr 21 08:44:43 2025 -0600  148 /Users/sfield/github/gitr/.git
+#> v0.0.2 Sat Apr 12 15:50:09 2025 -0600  148 /Users/sfield/github/gitr/.git
+#> v0.0.1 Wed Feb 15 12:53:58 2023 -0700  148 /Users/sfield/github/gitr/.git
 ```
 
 #### Situation Report
 
 ``` r
 gitr_sitrep()
-#> Using Git version: 2.49.0
+#> Using Git version: 2.56.0
 #> 
 #> Current branch: main
 #> Default branch: main
 #> 
 #> Repo status:
 #> Running git status -s 
-#> 
+#> M  DESCRIPTION
+#> M  NEWS.md
 #> 
 #> Branches:
 #> Running git branch -a 
 #> * main
+#>   rc-feature-improvements
 #>   remotes/origin/HEAD -> origin/main
 #>   remotes/origin/bugfix-get-pr-sha
 #>   remotes/origin/gh-pages
 #>   remotes/origin/main
 #>   remotes/origin/prep-for-cran
-#>   remotes/origin/submit-cran-0.1.0
+#>   remotes/origin/rc-feature-improvements
+#>   remotes/origin/re-submit-cran-0.0.2
 #>   remotes/origin/update-pkgdown-new-look
 #> 
 #> Local status:
 #> ✓ OK
 #> 
 #> Upstream remotes: origin
-#> * main c3b92f7 [origin/main] Added release_notes to Makefile
+#> * main                    30e526c [origin/main] Update `NEWS.md` and the word list
+#>   rc-feature-improvements 54cdaab [origin/rc-feature-improvements] Update `NEWS.md` and the word list
 #> 
 #> Commit log: main
 #> Running git log --oneline --graph --decorate -n 5 
-#> * c3b92f7 (HEAD -> main, origin/main, origin/HEAD) Added release_notes to Makefile
-#> * e8843c7 Bump to dev version
-#> * 9d30397 (tag: v0.1.0, origin/submit-cran-0.1.0) Increment version number
-#> * dac226e Update CRAN comments for release
-#> * a475a5e Update NEWS for v0.1.0
+#> * 30e526c (HEAD -> main, origin/main, origin/HEAD) Update `NEWS.md` and the word list
+#> * 3eb839a Fix a lint test that failed in a non-UTF-8 locale
+#> * 75a516c Fix two tests that failed on Windows
+#> * a9d03d3 Give the worktree tests a default branch in CI
+#> * 46929cc Run the worktree tests from a detached HEAD
 ```
 
 ------------------------------------------------------------------------
@@ -327,128 +356,128 @@ See also [Oh-My-Zsh](https://ohmyz.sh) for general installation.
 
 #### Aliases
 
-| alias                             | git command                                                                                                                                                     |
-|:----------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `gapa`                            | `git add --patch`                                                                                                                                               |
-| `gav`                             | `git add --verbose`                                                                                                                                             |
-| `gloga`                           | `git log --oneline --decorate --graph --all`                                                                                                                    |
-| `gup`                             | `git pull --rebase`                                                                                                                                             |
-| `gupv`                            | `git pull --rebase -v`                                                                                                                                          |
-| `gupa`                            | `git pull --rebase --autostash`                                                                                                                                 |
-| `gupav`                           | `git pull --rebase --autostash -v`                                                                                                                              |
-| `gap`                             | `git apply`                                                                                                                                                     |
-| `gapt`                            | `git apply --3way`                                                                                                                                              |
-| `gbda`                            | `git branch --no-color --merged \| command grep -vE ^([+*] \| \s*($(git_main_branch) \| $(git_develop_branch))\s*$) \| command xargs git branch -d 2>/dev/null` |
-| `gbl`                             | `git blame -b -w`                                                                                                                                               |
-| `gbs`                             | `git bisect`                                                                                                                                                    |
-| `gbsb`                            | `git bisect bad`                                                                                                                                                |
-| `gbsg`                            | `git bisect good`                                                                                                                                               |
-| `gbsr`                            | `git bisect reset`                                                                                                                                              |
-| `gbss`                            | `git bisect start`                                                                                                                                              |
-| `gca`                             | `git commit -v -a`                                                                                                                                              |
-| `gca!`                            | `git commit -v -a --amend`                                                                                                                                      |
-| `gcan!`                           | `git commit -v -a --no-edit --amend`                                                                                                                            |
-| `gcans!`                          | `git commit -v -a -s --no-edit --amend`                                                                                                                         |
-| `gcam`                            | `git commit -a -m`                                                                                                                                              |
-| `gcsm`                            | `git commit -s -m`                                                                                                                                              |
-| `gcas`                            | `git commit -a -s`                                                                                                                                              |
-| `gcasm`                           | `git commit -a -s -m`                                                                                                                                           |
-| `gcl`                             | `git clone --recurse-submodules`                                                                                                                                |
-| `gcor`                            | `git checkout --recurse-submodules`                                                                                                                             |
-| `gcd`                             | `git checkout $(git_develop_branch)`                                                                                                                            |
-| `gcount`                          | `git shortlog -sn`                                                                                                                                              |
-| `gcp`                             | `git cherry-pick`                                                                                                                                               |
-| `gcpa`                            | `git cherry-pick --abort`                                                                                                                                       |
-| `gcpc`                            | `git cherry-pick --continue`                                                                                                                                    |
-| `gcs`                             | `git commit -S`                                                                                                                                                 |
-| `gcss`                            | `git commit -S -s`                                                                                                                                              |
-| `gcssm`                           | `git commit -S -s -m`                                                                                                                                           |
-| `gdca`                            | `git diff --cached`                                                                                                                                             |
-| `gdcw`                            | `git diff --cached --word-diff`                                                                                                                                 |
-| `gdct`                            | `git describe --tags $(git rev-list --tags --max-count=1)`                                                                                                      |
-| `gds`                             | `git diff --staged`                                                                                                                                             |
-| `gdt`                             | `git diff-tree --no-commit-id --name-only -r`                                                                                                                   |
-| `gdup`                            | `git diff @{upstream}`                                                                                                                                          |
-| `gdw`                             | `git diff --word-diff`                                                                                                                                          |
-| `gf`                              | `git fetch`                                                                                                                                                     |
-| `gfo`                             | `git fetch origin`                                                                                                                                              |
-| `gfg`                             | `git ls-files \| grep`                                                                                                                                          |
-| `gg`                              | `git gui citool`                                                                                                                                                |
-| `gga`                             | `git gui citool --amend`                                                                                                                                        |
-| `ggpur`                           | `ggu`                                                                                                                                                           |
-| `ggpull`                          | `git pull origin $(git_current_branch)`                                                                                                                         |
-| `ggpush`                          | `git push origin $(git_current_branch)`                                                                                                                         |
-| `ggsup`                           | `git branch --set-upstream-to=origin/$(git_current_branch)`                                                                                                     |
-| `gpsup`                           | `git push --set-upstream origin $(git_current_branch)`                                                                                                          |
-| `ghh`                             | `git help`                                                                                                                                                      |
-| `gignore`                         | `git update-index --assume-unchanged`                                                                                                                           |
-| `gignored`                        | `git ls-files -v \| grep "^[[:lower:]]"`                                                                                                                        |
-| `git-svn-dcommit-push`            | `git svn dcommit && git push github $(git_main_branch):svntrunk`                                                                                                |
-| `gl`                              | `git pull`                                                                                                                                                      |
-| `glg`                             | `git log --stat`                                                                                                                                                |
-| `glgp`                            | `git log --stat -p`                                                                                                                                             |
-| `glgg`                            | `git log --graph`                                                                                                                                               |
-| `glgga`                           | `git log --graph --decorate --all`                                                                                                                              |
-| `glgm`                            | `git log --graph --max-count=10`                                                                                                                                |
-| `glo`                             | `git log --oneline --decorate`                                                                                                                                  |
-| `glol`                            | `git log --graph --pretty`                                                                                                                                      |
-| `glols="git log --graph --pretty` | `%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset' --stat"`                                                                          |
-| `glod="git log --graph --pretty`  | `%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ad) %C(bold blue)<%an>%Creset'"`                                                                                 |
-| `glods="git log --graph --pretty` | `%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ad) %C(bold blue)<%an>%Creset' --date=short"`                                                                    |
-| `glola="git log --graph --pretty` | `%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset' --all"`                                                                           |
-| `gm`                              | `git merge`                                                                                                                                                     |
-| `gmom`                            | `git merge origin/$(git_main_branch)`                                                                                                                           |
-| `gmtl`                            | `git mergetool --no-prompt`                                                                                                                                     |
-| `gmtlvim`                         | `git mergetool --no-prompt --tool=vimdiff`                                                                                                                      |
-| `gmum`                            | `git merge upstream/$(git_main_branch)`                                                                                                                         |
-| `gma`                             | `git merge --abort`                                                                                                                                             |
-| `gpf!`                            | `git push --force`                                                                                                                                              |
-| `gpoat`                           | `git push origin --all && git push origin --tags`                                                                                                               |
-| `gpv`                             | `git push -v`                                                                                                                                                   |
-| `gr`                              | `git remote`                                                                                                                                                    |
-| `gra`                             | `git remote add`                                                                                                                                                |
-| `grb`                             | `git rebase`                                                                                                                                                    |
-| `grbd`                            | `git rebase $(git_develop_branch)`                                                                                                                              |
-| `grbi`                            | `git rebase -i`                                                                                                                                                 |
-| `grbo`                            | `git rebase --onto`                                                                                                                                             |
-| `grev`                            | `git revert`                                                                                                                                                    |
-| `grh`                             | `git reset`                                                                                                                                                     |
-| `grhh`                            | `git reset --hard`                                                                                                                                              |
-| `groh`                            | `git reset origin/$(git_current_branch) --hard`                                                                                                                 |
-| `grmv`                            | `git remote rename`                                                                                                                                             |
-| `grrm`                            | `git remote remove`                                                                                                                                             |
-| `grs`                             | `git restore`                                                                                                                                                   |
-| `grset`                           | `git remote set-url`                                                                                                                                            |
-| `grss`                            | `git restore --source`                                                                                                                                          |
-| `grst`                            | `git restore --staged`                                                                                                                                          |
-| `grt`                             | `cd $(git rev-parse --show-toplevel \|\| echo .)`                                                                                                               |
-| `gru`                             | `git reset --`                                                                                                                                                  |
-| `grup`                            | `git remote update`                                                                                                                                             |
-| `gsb`                             | `git status -sb`                                                                                                                                                |
-| `gsd`                             | `git svn dcommit`                                                                                                                                               |
-| `gsh`                             | `git show`                                                                                                                                                      |
-| `gsi`                             | `git submodule init`                                                                                                                                            |
-| `gsps`                            | `git show --pretty=short --show-signature`                                                                                                                      |
-| `gsr`                             | `git svn rebase`                                                                                                                                                |
-| `gstu`                            | `gsta --include-untracked`                                                                                                                                      |
-| `gstall`                          | `git stash --all`                                                                                                                                               |
-| `gsu`                             | `git submodule update`                                                                                                                                          |
-| `gsw`                             | `git switch`                                                                                                                                                    |
-| `gswc`                            | `git switch -c`                                                                                                                                                 |
-| `gswm`                            | `git switch $(git_main_branch)`                                                                                                                                 |
-| `gswd`                            | `git switch $(git_develop_branch)`                                                                                                                              |
-| `gts`                             | `git tag -s`                                                                                                                                                    |
-| `gtv`                             | `git tag \| sort -V`                                                                                                                                            |
-| `gtl`                             | `gtl(){ git tag --sort=-v:refname -n -l ${1}* }; noglob gtl`                                                                                                    |
-| `gunignore`                       | `git update-index --no-assume-unchanged`                                                                                                                        |
-| `gunwip`                          | `git log -n 1 \| grep -q -c "\-\-wip\-\-" && git reset HEAD~1`                                                                                                  |
-| `glum`                            | `git pull upstream $(git_main_branch)`                                                                                                                          |
-| `gwch`                            | `git whatchanged -p --abbrev-commit --pretty=medium`                                                                                                            |
-| `gam`                             | `git am`                                                                                                                                                        |
-| `gamc`                            | `git am --continue`                                                                                                                                             |
-| `gams`                            | `git am --skip`                                                                                                                                                 |
-| `gama`                            | `git am --abort`                                                                                                                                                |
-| `gamscp`                          | `git am --show-current-patch`                                                                                                                                   |
+| alias | git command |
+|:---|:---|
+| `gapa` | `git add --patch` |
+| `gav` | `git add --verbose` |
+| `gloga` | `git log --oneline --decorate --graph --all` |
+| `gup` | `git pull --rebase` |
+| `gupv` | `git pull --rebase -v` |
+| `gupa` | `git pull --rebase --autostash` |
+| `gupav` | `git pull --rebase --autostash -v` |
+| `gap` | `git apply` |
+| `gapt` | `git apply --3way` |
+| `gbda` | `git branch --no-color --merged \| command grep -vE ^([+*] \| \s*($(git_main_branch) \| $(git_develop_branch))\s*$) \| command xargs git branch -d 2>/dev/null` |
+| `gbl` | `git blame -b -w` |
+| `gbs` | `git bisect` |
+| `gbsb` | `git bisect bad` |
+| `gbsg` | `git bisect good` |
+| `gbsr` | `git bisect reset` |
+| `gbss` | `git bisect start` |
+| `gca` | `git commit -v -a` |
+| `gca!` | `git commit -v -a --amend` |
+| `gcan!` | `git commit -v -a --no-edit --amend` |
+| `gcans!` | `git commit -v -a -s --no-edit --amend` |
+| `gcam` | `git commit -a -m` |
+| `gcsm` | `git commit -s -m` |
+| `gcas` | `git commit -a -s` |
+| `gcasm` | `git commit -a -s -m` |
+| `gcl` | `git clone --recurse-submodules` |
+| `gcor` | `git checkout --recurse-submodules` |
+| `gcd` | `git checkout $(git_develop_branch)` |
+| `gcount` | `git shortlog -sn` |
+| `gcp` | `git cherry-pick` |
+| `gcpa` | `git cherry-pick --abort` |
+| `gcpc` | `git cherry-pick --continue` |
+| `gcs` | `git commit -S` |
+| `gcss` | `git commit -S -s` |
+| `gcssm` | `git commit -S -s -m` |
+| `gdca` | `git diff --cached` |
+| `gdcw` | `git diff --cached --word-diff` |
+| `gdct` | `git describe --tags $(git rev-list --tags --max-count=1)` |
+| `gds` | `git diff --staged` |
+| `gdt` | `git diff-tree --no-commit-id --name-only -r` |
+| `gdup` | `git diff @{upstream}` |
+| `gdw` | `git diff --word-diff` |
+| `gf` | `git fetch` |
+| `gfo` | `git fetch origin` |
+| `gfg` | `git ls-files \| grep` |
+| `gg` | `git gui citool` |
+| `gga` | `git gui citool --amend` |
+| `ggpur` | `ggu` |
+| `ggpull` | `git pull origin $(git_current_branch)` |
+| `ggpush` | `git push origin $(git_current_branch)` |
+| `ggsup` | `git branch --set-upstream-to=origin/$(git_current_branch)` |
+| `gpsup` | `git push --set-upstream origin $(git_current_branch)` |
+| `ghh` | `git help` |
+| `gignore` | `git update-index --assume-unchanged` |
+| `gignored` | `git ls-files -v \| grep "^[[:lower:]]"` |
+| `git-svn-dcommit-push` | `git svn dcommit && git push github $(git_main_branch):svntrunk` |
+| `gl` | `git pull` |
+| `glg` | `git log --stat` |
+| `glgp` | `git log --stat -p` |
+| `glgg` | `git log --graph` |
+| `glgga` | `git log --graph --decorate --all` |
+| `glgm` | `git log --graph --max-count=10` |
+| `glo` | `git log --oneline --decorate` |
+| `glol` | `git log --graph --pretty` |
+| `glols="git log --graph --pretty` | `%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset' --stat"` |
+| `glod="git log --graph --pretty` | `%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ad) %C(bold blue)<%an>%Creset'"` |
+| `glods="git log --graph --pretty` | `%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ad) %C(bold blue)<%an>%Creset' --date=short"` |
+| `glola="git log --graph --pretty` | `%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%ar) %C(bold blue)<%an>%Creset' --all"` |
+| `gm` | `git merge` |
+| `gmom` | `git merge origin/$(git_main_branch)` |
+| `gmtl` | `git mergetool --no-prompt` |
+| `gmtlvim` | `git mergetool --no-prompt --tool=vimdiff` |
+| `gmum` | `git merge upstream/$(git_main_branch)` |
+| `gma` | `git merge --abort` |
+| `gpf!` | `git push --force` |
+| `gpoat` | `git push origin --all && git push origin --tags` |
+| `gpv` | `git push -v` |
+| `gr` | `git remote` |
+| `gra` | `git remote add` |
+| `grb` | `git rebase` |
+| `grbd` | `git rebase $(git_develop_branch)` |
+| `grbi` | `git rebase -i` |
+| `grbo` | `git rebase --onto` |
+| `grev` | `git revert` |
+| `grh` | `git reset` |
+| `grhh` | `git reset --hard` |
+| `groh` | `git reset origin/$(git_current_branch) --hard` |
+| `grmv` | `git remote rename` |
+| `grrm` | `git remote remove` |
+| `grs` | `git restore` |
+| `grset` | `git remote set-url` |
+| `grss` | `git restore --source` |
+| `grst` | `git restore --staged` |
+| `grt` | `cd $(git rev-parse --show-toplevel \|\| echo .)` |
+| `gru` | `git reset --` |
+| `grup` | `git remote update` |
+| `gsb` | `git status -sb` |
+| `gsd` | `git svn dcommit` |
+| `gsh` | `git show` |
+| `gsi` | `git submodule init` |
+| `gsps` | `git show --pretty=short --show-signature` |
+| `gsr` | `git svn rebase` |
+| `gstu` | `gsta --include-untracked` |
+| `gstall` | `git stash --all` |
+| `gsu` | `git submodule update` |
+| `gsw` | `git switch` |
+| `gswc` | `git switch -c` |
+| `gswm` | `git switch $(git_main_branch)` |
+| `gswd` | `git switch $(git_develop_branch)` |
+| `gts` | `git tag -s` |
+| `gtv` | `git tag \| sort -V` |
+| `gtl` | `gtl(){ git tag --sort=-v:refname -n -l ${1}* }; noglob gtl` |
+| `gunignore` | `git update-index --no-assume-unchanged` |
+| `gunwip` | `git log -n 1 \| grep -q -c "\-\-wip\-\-" && git reset HEAD~1` |
+| `glum` | `git pull upstream $(git_main_branch)` |
+| `gwch` | `git whatchanged -p --abbrev-commit --pretty=medium` |
+| `gam` | `git am` |
+| `gamc` | `git am --continue` |
+| `gams` | `git am --skip` |
+| `gama` | `git am --abort` |
+| `gamscp` | `git am --show-current-patch` |
 
 #### LICENSE
 
