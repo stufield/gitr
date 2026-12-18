@@ -73,6 +73,8 @@ test_that("`lint_commit_msg()` counts all the lints, with a missing `sha`", {
   res <- lint(x)
   # lowercase, period, no empty line, WIP, and no issue number
   expect_equal(res$n, 5L)
-  expect_true(any(grepl("(\u2716)", res$warns, fixed = TRUE)))  # no sha
+  # a missing sha is a symbol in the parentheses, `<U+2716>` in some locales
+  expect_true(any(grepl("capital \\(.+\\)$", res$warns)))
+  expect_false(any(grepl("capital \\([a-f0-9]{5,40}\\)$", res$warns)))
   expect_true(any(grepl("issue number", res$warns)))
 })
