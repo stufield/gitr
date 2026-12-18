@@ -13,6 +13,21 @@ local_create_worktree <- function(dir    = tempfile("gitr-"),
   # create new directory
   dir.create(dir)
 
+  # a CI checkout of a pull request is shallow and detached: it has none of
+  #   `main`, `trunk` or `master`, locally or in `origin`, and
+  #   `gitr_default_br()` and `gitr_pr_sha()` need one. Create `main` and
+  #   `origin/main` at `HEAD` for the test, only where there is none
+  has_ref <- function(ref) git("show-ref -q --verify", ref)$status == 0L
+  defaults <- c("main", "trunk", "master")
+  if ( !any(vapply(paste0("refs/heads/", defaults), has_ref, NA)) ) {
+    git("update-ref refs/heads/main HEAD")
+    withr::defer(git("update-ref -d refs/heads/main"), envir = env)
+  }
+  if ( !any(vapply(paste0("refs/remotes/origin/", defaults), has_ref, NA)) ) {
+    git("update-ref refs/remotes/origin/main HEAD")
+    withr::defer(git("update-ref -d refs/remotes/origin/main"), envir = env)
+  }
+
   # initialize testing git worktree repo
   git("worktree add -B", branch, dir)
 
