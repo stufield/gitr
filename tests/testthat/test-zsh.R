@@ -374,6 +374,7 @@ test_that("the aliases do nothing, quietly, outside a repository", {
 test_that("`gpu()` pushes a new branch and sets its upstream, with no config", {
   # `git push -u origin` alone fails ("has no upstream branch") unless the
   #   user has `push.autoSetupRemote`; so the test is with a clean config
+  skip_on_os("windows")    # `nullfile()` is not an empty git config there
   withr::local_envvar(GIT_CONFIG_GLOBAL = nullfile(), GIT_CONFIG_NOSYSTEM = "1")
   local_temp_repo()
   remote <- local_bare_remote()
