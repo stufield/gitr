@@ -289,7 +289,7 @@ gitr_sitrep()
 | [`gcc()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git commit` |
 | [`gco()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git checkout` |
 | [`gcb()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git checkout -b` |
-| [`gcm()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git checkout git_default_br()` |
+| [`gcm()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git checkout gitr_default_br()` |
 | [`gcf()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git config --list` |
 | [`gnuke()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git reset --hard && git clean -dfx` |
 | [`gcmsg()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git commit -m` |
@@ -314,7 +314,7 @@ gitr_sitrep()
 | [`grba()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git rebase --abort` |
 | [`grbc()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git rebase --continue` |
 | [`grbs()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git rebase --skip` |
-| [`grbm()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git rebase git_default_br()` |
+| [`grbm()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git rebase gitr_default_br()` |
 | [`grv()`](https://stufield.github.io/gitr/dev/reference/zsh.md) | `git remote -v` |
 
 ------------------------------------------------------------------------

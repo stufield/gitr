@@ -162,7 +162,7 @@ Most aliases invisibly return `NULL` ... with some exceptions.
 
 - `gp()`: `git push`.
 
-- `gpu()`: `git push -u origin`.
+- `gpu()`: `git push -u origin <current branch>`.
 
 - `gpd()`: `git push --dry-run`.
 
