@@ -19,7 +19,7 @@ test_that("`gitr_tag_info()` handles lightweight tags", {
   # `%(tag)` is empty for a lightweight tag: "duplicate 'row.names'"
   info <- gitr_tag_info()
   expect_s3_class(info, "data.frame")
-  expect_equal(info$tag, c("v0.10.0", "v0.9.0"))    # newest *version* first
+  expect_equal(info$tag, c("v0.10.0", "v0.9.0"))    # the newest version first
   expect_equal(rownames(info), info$tag)
   sha <- gitr_current_sha()
   expect_equal(info$target_sha, c(sha, sha))

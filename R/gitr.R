@@ -43,7 +43,7 @@ git <- function(..., echo_cmd = TRUE) {
   )
   status <- attr(call, "status")
   if ( is.null(status) ) {
-    res$stdout <- call %||% ""   # character(0) -> ""
+    res$stdout <- call %||% ""   # no output is an empty string
   } else {
     res$status <- status
     res$stderr <- as.character(call)

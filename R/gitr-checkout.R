@@ -92,6 +92,5 @@ gitr_checkout_branch <- function(branch) {
 
   if ( getOption("gitr_echo_cmd", TRUE) ) {
     cat(out$stdout, sep = "\n")
-    #cat(out$stderr, sep = "\n")
   }
 }

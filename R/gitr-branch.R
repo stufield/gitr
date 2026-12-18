@@ -19,8 +19,8 @@ gitr_default_br <- function() {
   if ( is_git() ) {
     # these commands are internal: no echo, whatever the global option
     #   (this was `sink()` to a temp file, which was never removed)
-    old <- options(gitr_echo_cmd = FALSE)
-    on.exit(options(old))
+    old <- options(gitr_echo_cmd = FALSE)    # nolint: undesirable_linter.
+    on.exit(options(old))                    # nolint: undesirable_linter.
     # the default branch of the remote is the one it says it is; for
     #   example `develop`, which no guess from the names below finds
     head <- git("symbolic-ref --quiet --short refs/remotes/origin/HEAD")

@@ -1,6 +1,7 @@
 # gitr (development version)
 
-*
+* Add a `.lintr` file and a test of the style (`megaverse::full_linters()`), and
+  fix the lints: `gitr` had no linting, as the other packages do.
 
 # gitr 0.2.0
 

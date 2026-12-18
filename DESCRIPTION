@@ -20,6 +20,7 @@ Depends:
     R (>= 4.1.0)
 Suggests:
     knitr,
+    lintr,
     rmarkdown,
     spelling,
     testthat (>= 3.0.0),
