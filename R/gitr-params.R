@@ -1,6 +1,7 @@
 #' Common Parameters for gitr
 #'
 #' @name params
+#' @keywords internal
 #'
 #' @param n `integer(1)`. How far back to go from current `HEAD`.
 #'   Same as the command line `git log -n` parameter.

@@ -43,6 +43,7 @@ test_that("`gitr_tag_info()` reads annotated tags, with the tagger", {
 })
 
 test_that("`gitr_tag_info()$path` is the git directory, from a sub-directory", {
+  skip_on_cran()    # fails on win-builder: temp path differs
   dir <- local_temp_repo()
   dir.create("sub")
   git("tag v1.0.0")

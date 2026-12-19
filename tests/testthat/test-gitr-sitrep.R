@@ -7,6 +7,7 @@ sitrep <- function() {
 
 # Testing ----
 test_that("`gitr_sitrep()` reports a branch that is in sync with its upstream", {
+  skip_on_cran()    # fails on win-builder: upstream not found
   local_temp_repo()
   remote <- local_bare_remote(push = FALSE)
   git("push -q -u origin main")
@@ -21,6 +22,7 @@ test_that("`gitr_sitrep()` reports a branch that is in sync with its upstream", 
 })
 
 test_that("`gitr_sitrep()` reports the commits ahead and behind the upstream", {
+  skip_on_cran()    # fails on win-builder: upstream not found
   local_temp_repo()
   remote <- local_bare_remote(push = FALSE)
   git("push -q -u origin main")

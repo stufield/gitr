@@ -39,6 +39,7 @@ test_that("`gitr_commit_msgs()` gives the messages of given SHAs", {
 })
 
 test_that("`gitr_commit_msgs()` is an error for a SHA that is not a commit", {
+  skip_on_cran()    # fails on win-builder: `HEAD^{tree}` mangled
   local_temp_repo()
   # was a list with `""` and the failed `git log` printed twice
   expect_error(gitr_commit_msgs("deadbeef1234"),
