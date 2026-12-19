@@ -2,6 +2,11 @@
 
 ## gitr (development version)
 
+- 
+
+## gitr 0.2.1
+
+- Fixed (skipped) edge case tests that break on CRAN
 - Add a `.lintr` file and a test of the style
   (`megaverse::full_linters()`), and fix the lints: `gitr` had no
   linting, as the other packages do.

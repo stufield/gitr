@@ -1,10 +1,10 @@
 # gitr: A Lightweight API for 'Git'
 
 A light-weight, dependency-free, application programming interface (API)
-to access system-level 'Git' <https://git-scm.com/downloads> commands
-from within 'R'. Contains wrappers and defaults for common data science
-workflows as well as 'Zsh' <https://github.com/ohmyzsh/ohmyzsh> plugin
-aliases. A generalized API syntax is also available.
+to access system-level 'Git' <https://git-scm.com/> commands from within
+'R'. Contains wrappers and defaults for common data science workflows as
+well as 'Zsh' <https://github.com/ohmyzsh/ohmyzsh> plugin aliases. A
+generalized API syntax is also available.
 
 ## See also
 

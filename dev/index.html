@@ -13,8 +13,8 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="A Lightweight API for Git">
-<meta name="description" content="A light-weight, dependency-free, application programming interface (API) to access system-level Git &lt;https://git-scm.com/downloads&gt; commands from within R. Contains wrappers and defaults for common data science workflows as well as Zsh &lt;https://github.com/ohmyzsh/ohmyzsh&gt; plugin aliases. A generalized API syntax is also available.">
-<meta property="og:description" content="A light-weight, dependency-free, application programming interface (API) to access system-level Git &lt;https://git-scm.com/downloads&gt; commands from within R. Contains wrappers and defaults for common data science workflows as well as Zsh &lt;https://github.com/ohmyzsh/ohmyzsh&gt; plugin aliases. A generalized API syntax is also available.">
+<meta name="description" content="A light-weight, dependency-free, application programming interface (API) to access system-level Git &lt;https://git-scm.com/&gt; commands from within R. Contains wrappers and defaults for common data science workflows as well as Zsh &lt;https://github.com/ohmyzsh/ohmyzsh&gt; plugin aliases. A generalized API syntax is also available.">
+<meta property="og:description" content="A light-weight, dependency-free, application programming interface (API) to access system-level Git &lt;https://git-scm.com/&gt; commands from within R. Contains wrappers and defaults for common data science workflows as well as Zsh &lt;https://github.com/ohmyzsh/ohmyzsh&gt; plugin aliases. A generalized API syntax is also available.">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="index.html">gitr</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.2.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,7 +56,7 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>A light-weight, dependency-free, application programming interface (API) to access system-level <a href="https://git-scm.com/downloads" class="external-link">Git</a> commands from within <code>R</code>. Contains wrappers and defaults for common data science workflows as well as <a href="https://github.com/ohmyzsh/ohmyzsh" class="external-link">Zsh</a> plugin aliases (see below). A generalized API syntax is also available. A system installation of <a href="https://git-scm.com/downloads" class="external-link">Git</a> is required.</p>
+<p>A light-weight, dependency-free, application programming interface (API) to access system-level <a href="https://git-scm.com/" class="external-link">Git</a> commands from within <code>R</code>. Contains wrappers and defaults for common data science workflows as well as <a href="https://github.com/ohmyzsh/ohmyzsh" class="external-link">Zsh</a> plugin aliases (see below). A generalized API syntax is also available. A system installation of <a href="https://git-scm.com/" class="external-link">Git</a> is required.</p>
 <p>If you run into any issues/problems with <code>gitr</code> full documentation of the most recent <a href="https://github.com/stufield/gitr/releases" class="external-link">release</a> can be found at the <a href="https://stufield.github.io/gitr/">pkgdown website</a>. If the issue persists I encourage you to consult the <a href="https://github.com/stufield/gitr/issues/" class="external-link">issues</a> page and, if appropriate, submit an issue and/or feature request.</p>
 <div class="section level2">
 <h2 id="disclaimer">Disclaimer<a class="anchor" aria-label="anchor" href="#disclaimer"></a>
@@ -121,13 +121,13 @@
 <span><span class="fu"><a href="reference/git.html">git</a></span><span class="op">(</span><span class="st">"branch -av"</span><span class="op">)</span><span class="op">$</span><span class="va">stdout</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span>sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running git branch -av </span></span>
-<span><span class="co">#&gt;   foo                                    30e526c Update `NEWS.md` and the word list</span></span>
-<span><span class="co">#&gt; * main                                   30e526c Update `NEWS.md` and the word list</span></span>
+<span><span class="co">#&gt;   foo                                    6057aea Fix failing unit tests to pass on CRAN</span></span>
+<span><span class="co">#&gt; * main                                   6057aea [ahead 2] Fix failing unit tests to pass on CRAN</span></span>
 <span><span class="co">#&gt;   rc-feature-improvements                54cdaab Update `NEWS.md` and the word list</span></span>
 <span><span class="co">#&gt;   remotes/origin/HEAD                    -&gt; origin/main</span></span>
 <span><span class="co">#&gt;   remotes/origin/bugfix-get-pr-sha       ce27db7 Fix bug in get_pr_sha() (#11)</span></span>
 <span><span class="co">#&gt;   remotes/origin/gh-pages                f3841e6 Built site for gitr@0.1.0.9000: 4a85cef</span></span>
-<span><span class="co">#&gt;   remotes/origin/main                    30e526c Update `NEWS.md` and the word list</span></span>
+<span><span class="co">#&gt;   remotes/origin/main                    3165a5e Fix the lints</span></span>
 <span><span class="co">#&gt;   remotes/origin/prep-for-cran           bb5a9bf Clean up URLs</span></span>
 <span><span class="co">#&gt;   remotes/origin/rc-feature-improvements 54cdaab Update `NEWS.md` and the word list</span></span>
 <span><span class="co">#&gt;   remotes/origin/re-submit-cran-0.0.2    ab9ece7 Increment version number</span></span>
@@ -135,7 +135,7 @@
 <span></span>
 <span><span class="fu"><a href="reference/git.html">git</a></span><span class="op">(</span><span class="st">"branch -D foo"</span><span class="op">)</span><span class="op">$</span><span class="va">stdout</span></span>
 <span><span class="co">#&gt; Running git branch -D foo</span></span>
-<span><span class="co">#&gt; [1] "Deleted branch foo (was 30e526c)."</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "Deleted branch foo (was 6057aea)."</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="committing">Committing<a class="anchor" aria-label="anchor" href="#committing"></a>
@@ -144,56 +144,58 @@
 <code class="sourceCode R"><span><span class="fu"><a href="reference/commit.html">gitr_commit_msgs</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running git log --format=%H -n 3</span></span>
 <span><span class="co">#&gt; [[1]]</span></span>
-<span><span class="co">#&gt;  [1] "Update `NEWS.md` and the word list"                        </span></span>
-<span><span class="co">#&gt;  [2] ""                                                          </span></span>
-<span><span class="co">#&gt;  [3] "- Add a table of the changes in behavior (before and now),"</span></span>
-<span><span class="co">#&gt;  [4] "  the bugs fixed (shell quoting, files, tags, outside a"   </span></span>
-<span><span class="co">#&gt;  [5] "  repository), and the tests (coverage 15% to 98%)"        </span></span>
-<span><span class="co">#&gt;  [6] "- `gitr_default_br()` is explicit: the remote's default is"</span></span>
-<span><span class="co">#&gt;  [7] "  asked first, e.g. `main` over a local `master`"          </span></span>
-<span><span class="co">#&gt;  [8] "- `gpu()` pushes the branch by name"                       </span></span>
-<span><span class="co">#&gt;  [9] "- Add `WIP` and `backtick` to `inst/WORDLIST`"             </span></span>
-<span><span class="co">#&gt; [10] ""                                                          </span></span>
+<span><span class="co">#&gt; [1] "Fix failing unit tests to pass on CRAN"  ""                                       </span></span>
+<span><span class="co">#&gt; [3] "- skip the tests, they pass elsewhere"   "  and this is an edgecase of CRAN being"</span></span>
+<span><span class="co">#&gt; [5] "  picky"                                 ""                                       </span></span>
 <span><span class="co">#&gt; attr(,"sha")</span></span>
-<span><span class="co">#&gt; [1] "30e526c"</span></span>
+<span><span class="co">#&gt; [1] "6057aea"</span></span>
 <span><span class="co">#&gt; attr(,"author")</span></span>
 <span><span class="co">#&gt; [1] "stu.g.field@gmail.com"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[2]]</span></span>
-<span><span class="co">#&gt; [1] "Fix a lint test that failed in a non-UTF-8 locale"           </span></span>
-<span><span class="co">#&gt; [2] ""                                                            </span></span>
-<span><span class="co">#&gt; [3] "- The test looked for the literal `\\u2716` (no sha) in the" </span></span>
-<span><span class="co">#&gt; [4] "  warnings. In a non-UTF-8 locale (R 4.1 on Windows) R"      </span></span>
-<span><span class="co">#&gt; [5] "  writes it as `&lt;U+2716&gt;`, so it was not found"              </span></span>
-<span><span class="co">#&gt; [6] "- Match the placeholder in the parentheses instead, and that"</span></span>
-<span><span class="co">#&gt; [7] "  it is not a sha"                                           </span></span>
-<span><span class="co">#&gt; [8] ""                                                            </span></span>
+<span><span class="co">#&gt; [1] "Fixed brokwn https links in docs" ""                                </span></span>
 <span><span class="co">#&gt; attr(,"sha")</span></span>
-<span><span class="co">#&gt; [1] "3eb839a"</span></span>
+<span><span class="co">#&gt; [1] "ef1a8ea"</span></span>
 <span><span class="co">#&gt; attr(,"author")</span></span>
 <span><span class="co">#&gt; [1] "stu.g.field@gmail.com"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; [[3]]</span></span>
-<span><span class="co">#&gt; [1] "Fix two tests that failed on Windows"                        </span></span>
-<span><span class="co">#&gt; [2] ""                                                            </span></span>
-<span><span class="co">#&gt; [3] "- `.shq()` quotes with `shQuote()`, which is `\"` on Windows"</span></span>
-<span><span class="co">#&gt; [4] "  and `'` elsewhere. The test of it expected `'`: compare"   </span></span>
-<span><span class="co">#&gt; [5] "  with `shQuote()`"                                          </span></span>
-<span><span class="co">#&gt; [6] "- Skip the `gpu()` test on Windows: with `GIT_CONFIG_GLOBAL`"</span></span>
-<span><span class="co">#&gt; [7] "  set to the null file, nothing was pushed there"            </span></span>
-<span><span class="co">#&gt; [8] ""                                                            </span></span>
+<span><span class="co">#&gt;  [1] "Fix the lints"                                               </span></span>
+<span><span class="co">#&gt;  [2] ""                                                            </span></span>
+<span><span class="co">#&gt;  [3] "- `gitr_default_br()`: `options()` is flagged as"            </span></span>
+<span><span class="co">#&gt;  [4] "  undesirable, but it is the way to turn the echo off for a" </span></span>
+<span><span class="co">#&gt;  [5] "  call (the `gitr_echo_cmd` option overrides the argument of"</span></span>
+<span><span class="co">#&gt;  [6] "  `git()`): mark the 2 lines"                                </span></span>
+<span><span class="co">#&gt;  [7] "- Remove a commented-out line in `gitr_checkout()`, and"     </span></span>
+<span><span class="co">#&gt;  [8] "  reword a comment in `git()` that looked like code"         </span></span>
+<span><span class="co">#&gt;  [9] "- `test-gitr-lint-commit.R`: a `&lt;&lt;-` and 6 lines over 90"    </span></span>
+<span><span class="co">#&gt; [10] "  characters. Collect the warnings in an environment, and"   </span></span>
+<span><span class="co">#&gt; [11] "  check them with a small `warned()`"                        </span></span>
+<span><span class="co">#&gt; [12] "- Reword a comment in `test-gitr-tag-repo.R` that looked"    </span></span>
+<span><span class="co">#&gt; [13] "  like code"                                                 </span></span>
+<span><span class="co">#&gt; [14] ""                                                            </span></span>
+<span><span class="co">#&gt; [15] "- Add a `.lintr` file and a style test"                      </span></span>
+<span><span class="co">#&gt; [16] ""                                                            </span></span>
+<span><span class="co">#&gt; [17] "- `gitr` had no `.lintr`, so the style was not checked as in"</span></span>
+<span><span class="co">#&gt; [18] "  the other packages: with the defaults of `lintr`, which"   </span></span>
+<span><span class="co">#&gt; [19] "  flag the spaces of `if ( x )` (236 lints). Use"            </span></span>
+<span><span class="co">#&gt; [20] "  `megaverse::full_linters()`, as the others do"             </span></span>
+<span><span class="co">#&gt; [21] "- Add the test of the style of `R/` and of the tests. It is" </span></span>
+<span><span class="co">#&gt; [22] "  skipped in `R CMD check` and `covr`, as in the other"      </span></span>
+<span><span class="co">#&gt; [23] "  packages. `lintr` is in `Suggests`"                        </span></span>
+<span><span class="co">#&gt; [24] ""                                                            </span></span>
 <span><span class="co">#&gt; attr(,"sha")</span></span>
-<span><span class="co">#&gt; [1] "75a516c"</span></span>
+<span><span class="co">#&gt; [1] "3165a5e"</span></span>
 <span><span class="co">#&gt; attr(,"author")</span></span>
 <span><span class="co">#&gt; [1] "stu.g.field@gmail.com"</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/zsh.html">glog</a></span><span class="op">(</span><span class="fl">5L</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running git log --oneline --graph --decorate -n 5 </span></span>
-<span><span class="co">#&gt; * 30e526c (HEAD -&gt; main, origin/main, origin/HEAD) Update `NEWS.md` and the word list</span></span>
-<span><span class="co">#&gt; * 3eb839a Fix a lint test that failed in a non-UTF-8 locale</span></span>
-<span><span class="co">#&gt; * 75a516c Fix two tests that failed on Windows</span></span>
-<span><span class="co">#&gt; * a9d03d3 Give the worktree tests a default branch in CI</span></span>
-<span><span class="co">#&gt; * 46929cc Run the worktree tests from a detached HEAD</span></span></code></pre></div>
+<span><span class="co">#&gt; * 6057aea (HEAD -&gt; main) Fix failing unit tests to pass on CRAN</span></span>
+<span><span class="co">#&gt; * ef1a8ea Fixed brokwn https links in docs</span></span>
+<span><span class="co">#&gt; * 3165a5e (origin/main, origin/HEAD) Fix the lints</span></span>
+<span><span class="co">#&gt; * d168879 Cleaned up Makefile; make check</span></span>
+<span><span class="co">#&gt; * f566afe Put the comment of `spelling.R` inside its block</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">git_diffcommits</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
@@ -223,21 +225,23 @@
 <span></span>
 <span><span class="fu"><a href="reference/sha.html">gitr_current_sha</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Running git rev-parse HEAD</span></span>
-<span><span class="co">#&gt; [1] "30e526c"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "6057aea"</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="tags">Tags<a class="anchor" aria-label="anchor" href="#tags"></a>
 </h4>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/tag.html">gitr_recent_tag</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "v0.1.0"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "v0.2.0"</span></span></code></pre></div>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/tag.html">gitr_tag_info</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           tag tag_sha target_sha           message    author                   email        user</span></span>
+<span><span class="co">#&gt; v0.2.0 v0.2.0 84806bc    cc21752  Release of 0.2.0 Stu Field &lt;stu.g.field@gmail.com&gt; stu.g.field</span></span>
 <span><span class="co">#&gt; v0.1.0 v0.1.0 160b5d7    9d30397 Release of v0.1.0 Stu Field &lt;stu.g.field@gmail.com&gt; stu.g.field</span></span>
 <span><span class="co">#&gt; v0.0.2 v0.0.2 4c4805d    2ffe6bd Release of v0.0.2 Stu Field &lt;stu.g.field@gmail.com&gt; stu.g.field</span></span>
 <span><span class="co">#&gt; v0.0.1 v0.0.1 fc7e99a    5e98f89 Release of v0.0.1 Stu Field &lt;stu.g.field@gmail.com&gt; stu.g.field</span></span>
 <span><span class="co">#&gt;                               tagdate size                           path</span></span>
+<span><span class="co">#&gt; v0.2.0 Fri Dec 18 08:42:14 2026 -0700  147 /Users/sfield/github/gitr/.git</span></span>
 <span><span class="co">#&gt; v0.1.0 Mon Apr 21 08:44:43 2025 -0600  148 /Users/sfield/github/gitr/.git</span></span>
 <span><span class="co">#&gt; v0.0.2 Sat Apr 12 15:50:09 2025 -0600  148 /Users/sfield/github/gitr/.git</span></span>
 <span><span class="co">#&gt; v0.0.1 Wed Feb 15 12:53:58 2023 -0700  148 /Users/sfield/github/gitr/.git</span></span></code></pre></div>
@@ -254,8 +258,9 @@
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Repo status:</span></span>
 <span><span class="co">#&gt; Running git status -s </span></span>
-<span><span class="co">#&gt; M  DESCRIPTION</span></span>
-<span><span class="co">#&gt; M  NEWS.md</span></span>
+<span><span class="co">#&gt;  M DESCRIPTION</span></span>
+<span><span class="co">#&gt;  M NEWS.md</span></span>
+<span><span class="co">#&gt; ?? CRAN-SUBMISSION</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Branches:</span></span>
 <span><span class="co">#&gt; Running git branch -a </span></span>
@@ -271,19 +276,19 @@
 <span><span class="co">#&gt;   remotes/origin/update-pkgdown-new-look</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Local status:</span></span>
-<span><span class="co">#&gt; ✓ OK</span></span>
+<span><span class="co">#&gt; Your local branch main is ahead of origin/main by 2 commits.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Upstream remotes: origin</span></span>
-<span><span class="co">#&gt; * main                    30e526c [origin/main] Update `NEWS.md` and the word list</span></span>
+<span><span class="co">#&gt; * main                    6057aea [origin/main: ahead 2] Fix failing unit tests to pass on CRAN</span></span>
 <span><span class="co">#&gt;   rc-feature-improvements 54cdaab [origin/rc-feature-improvements] Update `NEWS.md` and the word list</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Commit log: main</span></span>
 <span><span class="co">#&gt; Running git log --oneline --graph --decorate -n 5 </span></span>
-<span><span class="co">#&gt; * 30e526c (HEAD -&gt; main, origin/main, origin/HEAD) Update `NEWS.md` and the word list</span></span>
-<span><span class="co">#&gt; * 3eb839a Fix a lint test that failed in a non-UTF-8 locale</span></span>
-<span><span class="co">#&gt; * 75a516c Fix two tests that failed on Windows</span></span>
-<span><span class="co">#&gt; * a9d03d3 Give the worktree tests a default branch in CI</span></span>
-<span><span class="co">#&gt; * 46929cc Run the worktree tests from a detached HEAD</span></span></code></pre></div>
+<span><span class="co">#&gt; * 6057aea (HEAD -&gt; main) Fix failing unit tests to pass on CRAN</span></span>
+<span><span class="co">#&gt; * ef1a8ea Fixed brokwn https links in docs</span></span>
+<span><span class="co">#&gt; * 3165a5e (origin/main, origin/HEAD) Fix the lints</span></span>
+<span><span class="co">#&gt; * d168879 Cleaned up Makefile; make check</span></span>
+<span><span class="co">#&gt; * f566afe Put the comment of `spelling.R` inside its block</span></span></code></pre></div>
 <hr>
 </div>
 </div>
