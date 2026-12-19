@@ -1,3 +1,7 @@
+# gitr (development version)
+
+*
+
 # gitr 0.2.1
 
 * Fixed (skipped) edge case tests that break on CRAN
