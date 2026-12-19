@@ -6,7 +6,7 @@
 <!-- badges: start -->
 
 ![GitHub
-version](https://img.shields.io/badge/Version-0.2.0.9000-success.svg?style=flat&logo=github)
+version](https://img.shields.io/badge/Version-0.2.1-success.svg?style=flat&logo=github)
 [![CRAN
 status](http://www.r-pkg.org/badges/version/gitr)](https://cran.r-project.org/package=gitr)
 [![R-CMD-check](https://github.com/stufield/gitr/workflows/R-CMD-check/badge.svg)](https://github.com/stufield/gitr/actions)
@@ -116,8 +116,8 @@ gitr_local_br()
 git("branch -av")$stdout |>
   cat(sep = "\n")
 #> Running git branch -av 
-#>   foo                                    3165a5e Fix the lints
-#> * main                                   3165a5e Fix the lints
+#>   foo                                    6057aea Fix failing unit tests to pass on CRAN
+#> * main                                   6057aea [ahead 2] Fix failing unit tests to pass on CRAN
 #>   rc-feature-improvements                54cdaab Update `NEWS.md` and the word list
 #>   remotes/origin/HEAD                    -> origin/main
 #>   remotes/origin/bugfix-get-pr-sha       ce27db7 Fix bug in get_pr_sha() (#11)
@@ -130,7 +130,7 @@ git("branch -av")$stdout |>
 
 git("branch -D foo")$stdout
 #> Running git branch -D foo
-#> [1] "Deleted branch foo (was 3165a5e)."
+#> [1] "Deleted branch foo (was 6057aea)."
 ```
 
 #### Committing
@@ -139,6 +139,22 @@ git("branch -D foo")$stdout
 gitr_commit_msgs(n = 3L)
 #> Running git log --format=%H -n 3
 #> [[1]]
+#> [1] "Fix failing unit tests to pass on CRAN"  ""                                       
+#> [3] "- skip the tests, they pass elsewhere"   "  and this is an edgecase of CRAN being"
+#> [5] "  picky"                                 ""                                       
+#> attr(,"sha")
+#> [1] "6057aea"
+#> attr(,"author")
+#> [1] "stu.g.field@gmail.com"
+#> 
+#> [[2]]
+#> [1] "Fixed brokwn https links in docs" ""                                
+#> attr(,"sha")
+#> [1] "ef1a8ea"
+#> attr(,"author")
+#> [1] "stu.g.field@gmail.com"
+#> 
+#> [[3]]
 #>  [1] "Fix the lints"                                               
 #>  [2] ""                                                            
 #>  [3] "- `gitr_default_br()`: `options()` is flagged as"            
@@ -167,40 +183,16 @@ gitr_commit_msgs(n = 3L)
 #> [1] "3165a5e"
 #> attr(,"author")
 #> [1] "stu.g.field@gmail.com"
-#> 
-#> [[2]]
-#> [1] "Cleaned up Makefile; make check" ""                               
-#> attr(,"sha")
-#> [1] "d168879"
-#> attr(,"author")
-#> [1] "stu.g.field@gmail.com"
-#> 
-#> [[3]]
-#>  [1] "Put the comment of `spelling.R` inside its block"           
-#>  [2] ""                                                           
-#>  [3] "- A comment above the `if` of `tests/spelling.R` is a NOTE" 
-#>  [4] "  in `R CMD check` on a fresh checkout (\"Comparing"        
-#>  [5] "  'spelling.Rout' to 'spelling.Rout.save'\"): `spelling`"   
-#>  [6] "  writes the `.Rout.save` with every line of the block as 1"
-#>  [7] "  expression, with `+` for each, while the real output has" 
-#>  [8] "  the comment lines as `>` prompts. A comment inside the"   
-#>  [9] "  block is the same in both"                                
-#> [10] "- No change of what the test does"                          
-#> [11] ""                                                           
-#> attr(,"sha")
-#> [1] "f566afe"
-#> attr(,"author")
-#> [1] "stu.g.field@gmail.com"
 ```
 
 ``` r
 glog(5L)
 #> Running git log --oneline --graph --decorate -n 5 
-#> * 3165a5e (HEAD -> main, origin/main, origin/HEAD) Fix the lints
+#> * 6057aea (HEAD -> main) Fix failing unit tests to pass on CRAN
+#> * ef1a8ea Fixed brokwn https links in docs
+#> * 3165a5e (origin/main, origin/HEAD) Fix the lints
 #> * d168879 Cleaned up Makefile; make check
 #> * f566afe Put the comment of `spelling.R` inside its block
-#> * f901bf2 LICENCE bump 2027
-#> * ab93ed8 Bump to dev version
 ```
 
 ``` r
@@ -240,7 +232,7 @@ gitr_trim_sha(c("foo", "d670c93"))   # vectorized
 
 gitr_current_sha()
 #> Running git rev-parse HEAD
-#> [1] "3165a5e"
+#> [1] "6057aea"
 ```
 
 #### Tags
@@ -275,9 +267,8 @@ gitr_sitrep()
 #> 
 #> Repo status:
 #> Running git status -s 
-#> M  DESCRIPTION
-#>  M README.Rmd
-#> M  man/gitr-package.Rd
+#>  M DESCRIPTION
+#>  M NEWS.md
 #> ?? CRAN-SUBMISSION
 #> 
 #> Branches:
@@ -294,19 +285,19 @@ gitr_sitrep()
 #>   remotes/origin/update-pkgdown-new-look
 #> 
 #> Local status:
-#> ✓ OK
+#> Your local branch main is ahead of origin/main by 2 commits.
 #> 
 #> Upstream remotes: origin
-#> * main                    3165a5e [origin/main] Fix the lints
+#> * main                    6057aea [origin/main: ahead 2] Fix failing unit tests to pass on CRAN
 #>   rc-feature-improvements 54cdaab [origin/rc-feature-improvements] Update `NEWS.md` and the word list
 #> 
 #> Commit log: main
 #> Running git log --oneline --graph --decorate -n 5 
-#> * 3165a5e (HEAD -> main, origin/main, origin/HEAD) Fix the lints
+#> * 6057aea (HEAD -> main) Fix failing unit tests to pass on CRAN
+#> * ef1a8ea Fixed brokwn https links in docs
+#> * 3165a5e (origin/main, origin/HEAD) Fix the lints
 #> * d168879 Cleaned up Makefile; make check
 #> * f566afe Put the comment of `spelling.R` inside its block
-#> * f901bf2 LICENCE bump 2027
-#> * ab93ed8 Bump to dev version
 ```
 
 ------------------------------------------------------------------------
