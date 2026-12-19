@@ -6,7 +6,7 @@
 <!-- badges: start -->
 
 ![GitHub
-version](https://img.shields.io/badge/Version-0.2.0-success.svg?style=flat&logo=github)
+version](https://img.shields.io/badge/Version-0.2.0.9000-success.svg?style=flat&logo=github)
 [![CRAN
 status](http://www.r-pkg.org/badges/version/gitr)](https://cran.r-project.org/package=gitr)
 [![R-CMD-check](https://github.com/stufield/gitr/workflows/R-CMD-check/badge.svg)](https://github.com/stufield/gitr/actions)
@@ -20,11 +20,11 @@ MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://choosealicense.
 <!-- badges: end -->
 
 A light-weight, dependency-free, application programming interface (API)
-to access system-level [Git](https://git-scm.com/downloads) commands
-from within `R`. Contains wrappers and defaults for common data science
-workflows as well as [Zsh](https://github.com/ohmyzsh/ohmyzsh) plugin
-aliases (see below). A generalized API syntax is also available. A
-system installation of [Git](https://git-scm.com/downloads) is required.
+to access system-level [Git](https://git-scm.com/) commands from within
+`R`. Contains wrappers and defaults for common data science workflows as
+well as [Zsh](https://github.com/ohmyzsh/ohmyzsh) plugin aliases (see
+below). A generalized API syntax is also available. A system
+installation of [Git](https://git-scm.com/) is required.
 
 If you run into any issues/problems with `gitr` full documentation of
 the most recent [release](https://github.com/stufield/gitr/releases) can
@@ -116,13 +116,13 @@ gitr_local_br()
 git("branch -av")$stdout |>
   cat(sep = "\n")
 #> Running git branch -av 
-#>   foo                                    30e526c Update `NEWS.md` and the word list
-#> * main                                   30e526c Update `NEWS.md` and the word list
+#>   foo                                    3165a5e Fix the lints
+#> * main                                   3165a5e Fix the lints
 #>   rc-feature-improvements                54cdaab Update `NEWS.md` and the word list
 #>   remotes/origin/HEAD                    -> origin/main
 #>   remotes/origin/bugfix-get-pr-sha       ce27db7 Fix bug in get_pr_sha() (#11)
 #>   remotes/origin/gh-pages                f3841e6 Built site for gitr@0.1.0.9000: 4a85cef
-#>   remotes/origin/main                    30e526c Update `NEWS.md` and the word list
+#>   remotes/origin/main                    3165a5e Fix the lints
 #>   remotes/origin/prep-for-cran           bb5a9bf Clean up URLs
 #>   remotes/origin/rc-feature-improvements 54cdaab Update `NEWS.md` and the word list
 #>   remotes/origin/re-submit-cran-0.0.2    ab9ece7 Increment version number
@@ -130,7 +130,7 @@ git("branch -av")$stdout |>
 
 git("branch -D foo")$stdout
 #> Running git branch -D foo
-#> [1] "Deleted branch foo (was 30e526c)."
+#> [1] "Deleted branch foo (was 3165a5e)."
 ```
 
 #### Committing
@@ -139,46 +139,56 @@ git("branch -D foo")$stdout
 gitr_commit_msgs(n = 3L)
 #> Running git log --format=%H -n 3
 #> [[1]]
-#>  [1] "Update `NEWS.md` and the word list"                        
-#>  [2] ""                                                          
-#>  [3] "- Add a table of the changes in behavior (before and now),"
-#>  [4] "  the bugs fixed (shell quoting, files, tags, outside a"   
-#>  [5] "  repository), and the tests (coverage 15% to 98%)"        
-#>  [6] "- `gitr_default_br()` is explicit: the remote's default is"
-#>  [7] "  asked first, e.g. `main` over a local `master`"          
-#>  [8] "- `gpu()` pushes the branch by name"                       
-#>  [9] "- Add `WIP` and `backtick` to `inst/WORDLIST`"             
-#> [10] ""                                                          
+#>  [1] "Fix the lints"                                               
+#>  [2] ""                                                            
+#>  [3] "- `gitr_default_br()`: `options()` is flagged as"            
+#>  [4] "  undesirable, but it is the way to turn the echo off for a" 
+#>  [5] "  call (the `gitr_echo_cmd` option overrides the argument of"
+#>  [6] "  `git()`): mark the 2 lines"                                
+#>  [7] "- Remove a commented-out line in `gitr_checkout()`, and"     
+#>  [8] "  reword a comment in `git()` that looked like code"         
+#>  [9] "- `test-gitr-lint-commit.R`: a `<<-` and 6 lines over 90"    
+#> [10] "  characters. Collect the warnings in an environment, and"   
+#> [11] "  check them with a small `warned()`"                        
+#> [12] "- Reword a comment in `test-gitr-tag-repo.R` that looked"    
+#> [13] "  like code"                                                 
+#> [14] ""                                                            
+#> [15] "- Add a `.lintr` file and a style test"                      
+#> [16] ""                                                            
+#> [17] "- `gitr` had no `.lintr`, so the style was not checked as in"
+#> [18] "  the other packages: with the defaults of `lintr`, which"   
+#> [19] "  flag the spaces of `if ( x )` (236 lints). Use"            
+#> [20] "  `megaverse::full_linters()`, as the others do"             
+#> [21] "- Add the test of the style of `R/` and of the tests. It is" 
+#> [22] "  skipped in `R CMD check` and `covr`, as in the other"      
+#> [23] "  packages. `lintr` is in `Suggests`"                        
+#> [24] ""                                                            
 #> attr(,"sha")
-#> [1] "30e526c"
+#> [1] "3165a5e"
 #> attr(,"author")
 #> [1] "stu.g.field@gmail.com"
 #> 
 #> [[2]]
-#> [1] "Fix a lint test that failed in a non-UTF-8 locale"           
-#> [2] ""                                                            
-#> [3] "- The test looked for the literal `\\u2716` (no sha) in the" 
-#> [4] "  warnings. In a non-UTF-8 locale (R 4.1 on Windows) R"      
-#> [5] "  writes it as `<U+2716>`, so it was not found"              
-#> [6] "- Match the placeholder in the parentheses instead, and that"
-#> [7] "  it is not a sha"                                           
-#> [8] ""                                                            
+#> [1] "Cleaned up Makefile; make check" ""                               
 #> attr(,"sha")
-#> [1] "3eb839a"
+#> [1] "d168879"
 #> attr(,"author")
 #> [1] "stu.g.field@gmail.com"
 #> 
 #> [[3]]
-#> [1] "Fix two tests that failed on Windows"                        
-#> [2] ""                                                            
-#> [3] "- `.shq()` quotes with `shQuote()`, which is `\"` on Windows"
-#> [4] "  and `'` elsewhere. The test of it expected `'`: compare"   
-#> [5] "  with `shQuote()`"                                          
-#> [6] "- Skip the `gpu()` test on Windows: with `GIT_CONFIG_GLOBAL`"
-#> [7] "  set to the null file, nothing was pushed there"            
-#> [8] ""                                                            
+#>  [1] "Put the comment of `spelling.R` inside its block"           
+#>  [2] ""                                                           
+#>  [3] "- A comment above the `if` of `tests/spelling.R` is a NOTE" 
+#>  [4] "  in `R CMD check` on a fresh checkout (\"Comparing"        
+#>  [5] "  'spelling.Rout' to 'spelling.Rout.save'\"): `spelling`"   
+#>  [6] "  writes the `.Rout.save` with every line of the block as 1"
+#>  [7] "  expression, with `+` for each, while the real output has" 
+#>  [8] "  the comment lines as `>` prompts. A comment inside the"   
+#>  [9] "  block is the same in both"                                
+#> [10] "- No change of what the test does"                          
+#> [11] ""                                                           
 #> attr(,"sha")
-#> [1] "75a516c"
+#> [1] "f566afe"
 #> attr(,"author")
 #> [1] "stu.g.field@gmail.com"
 ```
@@ -186,11 +196,11 @@ gitr_commit_msgs(n = 3L)
 ``` r
 glog(5L)
 #> Running git log --oneline --graph --decorate -n 5 
-#> * 30e526c (HEAD -> main, origin/main, origin/HEAD) Update `NEWS.md` and the word list
-#> * 3eb839a Fix a lint test that failed in a non-UTF-8 locale
-#> * 75a516c Fix two tests that failed on Windows
-#> * a9d03d3 Give the worktree tests a default branch in CI
-#> * 46929cc Run the worktree tests from a detached HEAD
+#> * 3165a5e (HEAD -> main, origin/main, origin/HEAD) Fix the lints
+#> * d168879 Cleaned up Makefile; make check
+#> * f566afe Put the comment of `spelling.R` inside its block
+#> * f901bf2 LICENCE bump 2027
+#> * ab93ed8 Bump to dev version
 ```
 
 ``` r
@@ -230,23 +240,25 @@ gitr_trim_sha(c("foo", "d670c93"))   # vectorized
 
 gitr_current_sha()
 #> Running git rev-parse HEAD
-#> [1] "30e526c"
+#> [1] "3165a5e"
 ```
 
 #### Tags
 
 ``` r
 gitr_recent_tag()
-#> [1] "v0.1.0"
+#> [1] "v0.2.0"
 ```
 
 ``` r
 gitr_tag_info()
 #>           tag tag_sha target_sha           message    author                   email        user
+#> v0.2.0 v0.2.0 84806bc    cc21752  Release of 0.2.0 Stu Field <stu.g.field@gmail.com> stu.g.field
 #> v0.1.0 v0.1.0 160b5d7    9d30397 Release of v0.1.0 Stu Field <stu.g.field@gmail.com> stu.g.field
 #> v0.0.2 v0.0.2 4c4805d    2ffe6bd Release of v0.0.2 Stu Field <stu.g.field@gmail.com> stu.g.field
 #> v0.0.1 v0.0.1 fc7e99a    5e98f89 Release of v0.0.1 Stu Field <stu.g.field@gmail.com> stu.g.field
 #>                               tagdate size                           path
+#> v0.2.0 Fri Dec 18 08:42:14 2026 -0700  147 /Users/sfield/github/gitr/.git
 #> v0.1.0 Mon Apr 21 08:44:43 2025 -0600  148 /Users/sfield/github/gitr/.git
 #> v0.0.2 Sat Apr 12 15:50:09 2025 -0600  148 /Users/sfield/github/gitr/.git
 #> v0.0.1 Wed Feb 15 12:53:58 2023 -0700  148 /Users/sfield/github/gitr/.git
@@ -264,7 +276,9 @@ gitr_sitrep()
 #> Repo status:
 #> Running git status -s 
 #> M  DESCRIPTION
-#> M  NEWS.md
+#>  M README.Rmd
+#> M  man/gitr-package.Rd
+#> ?? CRAN-SUBMISSION
 #> 
 #> Branches:
 #> Running git branch -a 
@@ -283,16 +297,16 @@ gitr_sitrep()
 #> ✓ OK
 #> 
 #> Upstream remotes: origin
-#> * main                    30e526c [origin/main] Update `NEWS.md` and the word list
+#> * main                    3165a5e [origin/main] Fix the lints
 #>   rc-feature-improvements 54cdaab [origin/rc-feature-improvements] Update `NEWS.md` and the word list
 #> 
 #> Commit log: main
 #> Running git log --oneline --graph --decorate -n 5 
-#> * 30e526c (HEAD -> main, origin/main, origin/HEAD) Update `NEWS.md` and the word list
-#> * 3eb839a Fix a lint test that failed in a non-UTF-8 locale
-#> * 75a516c Fix two tests that failed on Windows
-#> * a9d03d3 Give the worktree tests a default branch in CI
-#> * 46929cc Run the worktree tests from a detached HEAD
+#> * 3165a5e (HEAD -> main, origin/main, origin/HEAD) Fix the lints
+#> * d168879 Cleaned up Makefile; make check
+#> * f566afe Put the comment of `spelling.R` inside its block
+#> * f901bf2 LICENCE bump 2027
+#> * ab93ed8 Bump to dev version
 ```
 
 ------------------------------------------------------------------------
